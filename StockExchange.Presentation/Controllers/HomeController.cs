@@ -18,11 +18,20 @@ namespace StockExchange.Presentation.Controllers
             return View();
         }
 
-        public IActionResult Privacy()
+        public IActionResult Portfolio()
         {
             return View();
         }
 
+        public IActionResult Watchlist()
+        {
+            return View();
+        }
+
+        public IActionResult Login()
+        {
+            return View();
+        }
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
