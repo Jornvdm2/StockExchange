@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace StockExchange.Business.Interfaces
+namespace StockExchange.Data
 {
-    internal interface Interface1
+    internal class Stock
     {
     }
 }

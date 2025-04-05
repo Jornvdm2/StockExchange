@@ -1,6 +1,6 @@
 ﻿namespace StockExchange.Data
 {
-    public class Class1
+    public class UserRepository
     {
 
     }
