@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace StockExchange.Data
+namespace StockExchange.Data.Repositories
 {
-    internal class Transaction
+    internal class TransactionRepository
     {
     }
 }

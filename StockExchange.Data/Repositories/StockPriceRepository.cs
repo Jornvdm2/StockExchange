@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace StockExchange.Data
 {
-    internal class Stock
+    internal class StockPriceRepository
     {
     }
 }

@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace StockExchange.Data
+namespace StockExchange.Business.Services
 {
-    internal class StockPrice
+    internal class UserService
     {
     }
 }

@@ -1,4 +1,4 @@
-﻿namespace StockExchange.Data
+﻿namespace StockExchange.Data.Repositories
 {
     public class UserRepository
     {
