@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,7 +7,13 @@ using System.Threading.Tasks;
 
 namespace StockExchange.Data.Entities
 {
-    internal class StockPriceEntity
+    public class StockPriceEntity
     {
+        public int Id { get; set; }
+        public int StockId { get; set; }
+        public decimal Price { get; set; }
+        public DateTime Timestamp { get; set; }
+
+        public StockEntity Stock { get; set; }
     }
 }

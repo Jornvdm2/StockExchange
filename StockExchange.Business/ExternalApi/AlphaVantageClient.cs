@@ -1,0 +1,26 @@
+﻿using Newtonsoft.Json;
+using System.Net.Http;
+using System.Threading.Tasks;
+
+namespace StockExchange.Business.ExternalApi
+{
+    public class AlphaVantageClient
+    {
+        private readonly HttpClient _httpClient;
+        private readonly string _apiKey = "YOUR_API_KEY";
+        private readonly string _baseUrl = "https://www.alphavantage.co/query";
+
+        public AlphaVantageClient(HttpClient httpClient)
+        {
+            _httpClient = httpClient;
+        }
+
+        public async Task<ApiResponse> GetDailyStockDataAsync(string symbol)
+        {
+            var url = $"{_baseUrl}?function=TIME_SERIES_DAILY&symbol={symbol}&apikey={_apiKey}";
+
+            var response = await _httpClient.GetStringAsync(url);
+            return JsonConvert.DeserializeObject<ApiResponse>(response);
+        }
+    }
+}

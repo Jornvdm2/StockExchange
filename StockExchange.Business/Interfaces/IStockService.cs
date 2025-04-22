@@ -6,7 +6,8 @@ using System.Threading.Tasks;
 
 namespace StockExchange.Business.Interfaces
 {
-    internal interface IStockPriceRepository
+    public interface IStockService
     {
+        Task SaveStockDataAsync(string symbol);
     }
 }

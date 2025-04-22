@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace StockExchange.Business.DataInterfaces
+namespace StockExchange.Data.Interfaces
 {
-    internal interface IUserRepository
+    internal interface IUser_StockRepository
     {
     }
 }

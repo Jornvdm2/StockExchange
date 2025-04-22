@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace StockExchange.Business.Domain
 {
-    internal class Stock
+    public class Stock
     {
     }
 }

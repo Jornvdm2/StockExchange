@@ -6,7 +6,16 @@ using System.Threading.Tasks;
 
 namespace StockExchange.Data.Entities
 {
-    internal class User_StockEntity
+    public enum StockStatus
     {
+        Owned,
+        Watched
+    }
+    public class User_StockEntity
+    {
+        public int UserId { get; set; }
+        public int StockId { get; set; }
+        public StockStatus StockStatus { get; set; }
+        public int StockAmount { get; set; }
     }
 }

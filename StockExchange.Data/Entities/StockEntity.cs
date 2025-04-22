@@ -6,7 +6,10 @@ using System.Threading.Tasks;
 
 namespace StockExchange.Data.Entities
 {
-    internal class StockEntity
+    public class StockEntity
     {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public string Ticker { get; set; }
     }
 }

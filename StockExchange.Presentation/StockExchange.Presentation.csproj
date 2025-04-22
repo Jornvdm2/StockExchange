@@ -9,7 +9,14 @@
   <ItemGroup>
     <Folder Include="Views\Stock\" />
     <Folder Include="Views\Transaction\" />
-    <Folder Include="Views\User\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StockExchange.Business\StockExchange.Business.csproj" />
   </ItemGroup>
 
 </Project>
