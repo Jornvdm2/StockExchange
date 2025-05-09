@@ -7,7 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Views\Stock\" />
     <Folder Include="Views\Transaction\" />
   </ItemGroup>
 

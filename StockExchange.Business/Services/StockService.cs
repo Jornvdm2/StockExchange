@@ -1,34 +1,35 @@
-﻿using StockExchange.Business.Interfaces;
+﻿using StockExchange.Business.ExternalApi;
+using StockExchange.Business.Interfaces;
 using StockExchange.Data.Entities;
-using StockExchange.Data.Repositories;
-using Newtonsoft.Json;
-using System.Threading.Tasks;
-using System.Net.Http;
 using StockExchange.Data.Interfaces;
-using StockExchange.Data.Repositories;
-using StockExchange.Business.ExternalApi;
+using System;
+using System.Globalization;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace StockExchange.Business.Services
 {
     public class StockService : IStockService
     {
-        private readonly HttpClient _httpClient;
+        private readonly AlphaVantageClient _alphaVantageClient;
         private readonly IStockRepository _stockRepository;
         private readonly IStockPriceRepository _stockPriceRepository;
 
-        public StockService(HttpClient httpClient, IStockRepository stockRepository, IStockPriceRepository stockPriceRepository)
+        public StockService(
+            AlphaVantageClient alphaVantageClient,
+            IStockRepository stockRepository,
+            IStockPriceRepository stockPriceRepository)
         {
-            _httpClient = httpClient;
+            _alphaVantageClient = alphaVantageClient;
             _stockRepository = stockRepository;
             _stockPriceRepository = stockPriceRepository;
         }
 
         public async Task SaveStockDataAsync(string symbol)
         {
-            var url = $"https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol={symbol}&apikey=YOUR_API_KEY";
-            var response = await _httpClient.GetStringAsync(url);
-
-            var stockData = JsonConvert.DeserializeObject<ApiResponse>(response);
+            var apiResponse = await _alphaVantageClient.GetDailyStockDataAsync(symbol);
+            if (apiResponse?.TimeSeries == null || !apiResponse.TimeSeries.Any())
+                throw new Exception("No data received from Alpha Vantage");
 
             var stock = await _stockRepository.GetStockByTickerAsync(symbol);
             if (stock == null)
@@ -36,22 +37,28 @@ namespace StockExchange.Business.Services
                 stock = new StockEntity
                 {
                     Ticker = symbol,
-                    Name = "Stock Name"  
+                    Name = symbol // You can change this if you fetch the full name elsewhere
                 };
                 await _stockRepository.AddStockAsync(stock);
             }
 
-            foreach (var priceData in stockData.TimeSeries)
+            foreach (var entry in apiResponse.TimeSeries)
             {
-                var price = new StockPriceEntity
+                // Key is in format "yyyy-MM-dd"
+                if (!DateTime.TryParseExact(entry.Key, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+                    continue;
+
+                var priceEntity = new StockPriceEntity
                 {
                     StockId = stock.Id,
-                    Price = priceData.Value.Close,  
-                    Timestamp = priceData.Key
+                    Price = entry.Value.Close,
+                    Timestamp = date
                 };
-                await _stockPriceRepository.AddStockPriceAsync(price);
+
+                await _stockPriceRepository.AddStockPriceAsync(priceEntity);
             }
         }
     }
 }
+
 

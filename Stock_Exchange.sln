@@ -7,7 +7,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "StockExchange.Data", "Stock
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "StockExchange.Business", "StockExchange.Business\StockExchange.Business.csproj", "{90D00D8E-596E-4BFA-AEDF-9ADA0B97F496}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StockExchange.Presentation", "StockExchange.Presentation\StockExchange.Presentation.csproj", "{0EB40CD5-4AEF-4115-835D-B27495B572A1}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "StockExchange.Presentation", "StockExchange.Presentation\StockExchange.Presentation.csproj", "{0EB40CD5-4AEF-4115-835D-B27495B572A1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StockExchange.Tests", "Tests\StockExchange.Tests.csproj", "{CB3FB75A-CC01-4B44-8997-E04674900521}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -27,6 +29,10 @@ Global
 		{0EB40CD5-4AEF-4115-835D-B27495B572A1}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0EB40CD5-4AEF-4115-835D-B27495B572A1}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0EB40CD5-4AEF-4115-835D-B27495B572A1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CB3FB75A-CC01-4B44-8997-E04674900521}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CB3FB75A-CC01-4B44-8997-E04674900521}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CB3FB75A-CC01-4B44-8997-E04674900521}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CB3FB75A-CC01-4B44-8997-E04674900521}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -1,1 +1,32 @@
-﻿
+﻿@model StockExchange.Data.Entities.StockEntity
+
+@{
+    ViewData["Title"] = "Stock Search";
+}
+
+<h2>Search Stock</h2>
+
+<form asp-action="Index" method="post">
+    <label for="symbol">Enter Stock Symbol (e.g. AAPL):</label>
+    <input type="text" name="symbol" required />
+    <button type="submit">Get Stock</button>
+</form>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div style="color:red;">
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <p>@error.ErrorMessage</p>
+        }
+    </div>
+}
+
+@if (Model != null)
+{
+    <hr />
+    <h3>Stock Info</h3>
+    <p><strong>Name:</strong> @Model.Name</p>
+    <p><strong>Ticker:</strong> @Model.Ticker</p>
+}
+
