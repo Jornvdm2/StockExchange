@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 
@@ -21,6 +22,16 @@ namespace StockExchange.Business.ExternalApi
             var url = $"{_baseUrl}?function=TIME_SERIES_DAILY&symbol={symbol}&apikey={_apiKey}";
             var response = await _httpClient.GetStringAsync(url);
             return JsonConvert.DeserializeObject<ApiResponse>(response);
+        }
+
+        public async Task<string> GetCompanyNameAsync(string symbol)
+        {
+            var url = $"{_baseUrl}?function=SYMBOL_SEARCH&keywords={symbol}&apikey={_apiKey}";
+            var response = await _httpClient.GetStringAsync(url);
+            var result = JsonConvert.DeserializeObject<JObject>(response);
+
+            var bestMatch = result["bestMatches"]?.FirstOrDefault();
+            return bestMatch?["2. name"]?.ToString() ?? symbol;
         }
     }
 

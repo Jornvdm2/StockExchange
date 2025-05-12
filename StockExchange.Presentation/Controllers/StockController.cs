@@ -20,8 +20,9 @@ namespace StockExchange.Presentation.Controllers
         [HttpGet]
         public IActionResult Index()
         {
-            return View(); // Initial load
+            return View();
         }
+
 
         [HttpPost]
         public async Task<IActionResult> Index(string symbol)
@@ -36,7 +37,7 @@ namespace StockExchange.Presentation.Controllers
             await _stockService.SaveStockDataAsync(symbol);
 
             var stock = await _stockRepository.GetStockByTickerAsync(symbol);
-            return View(stock); // Pass the stock entity to the view
+            return View(stock); 
         }
     }
 }

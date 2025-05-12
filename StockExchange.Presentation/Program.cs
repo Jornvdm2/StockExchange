@@ -10,26 +10,27 @@ using StockExchange.Data.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Logging
 builder.Logging.AddConsole();
 
-// Get connection string from config
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
-// Register HttpClient and AlphaVantageClient
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddHttpClient<AlphaVantageClient>();
+builder.Services.AddHttpClient<AlphaVantageClient>()
+    .AddTypedClient((httpClient, sp) =>
+    {
+        var config = sp.GetRequiredService<IConfiguration>();
+        var apiKey = config.GetValue<string>("AlphaVantage:ApiKey");
+        return new AlphaVantageClient(httpClient, apiKey);
+    });
 
-// Register Business Services
+
 builder.Services.AddScoped<IStockService, StockService>();
 builder.Services.AddScoped<IUserService, UserService>();
 
-// Register Repositories with connection string injection
 builder.Services.AddScoped<IStockRepository>(sp => new StockRepository(connectionString));
 builder.Services.AddScoped<IStockPriceRepository>(sp => new StockPriceRepository(connectionString));
-builder.Services.AddScoped<IUserRepository>(sp => new UserRepository(connectionString)); // Only if UserRepository exists
+builder.Services.AddScoped<IUserRepository>(sp => new UserRepository(connectionString)); 
 
-// MVC & Session
 builder.Services.AddControllersWithViews();
 builder.Services.AddSession(options =>
 {
@@ -38,10 +39,8 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
-// Build the app
 var app = builder.Build();
 
-// Middleware
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -54,7 +53,6 @@ app.UseRouting();
 app.UseSession();
 app.UseAuthorization();
 
-// Routing
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");

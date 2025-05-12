@@ -34,17 +34,18 @@ namespace StockExchange.Business.Services
             var stock = await _stockRepository.GetStockByTickerAsync(symbol);
             if (stock == null)
             {
+                var companyName = await _alphaVantageClient.GetCompanyNameAsync(symbol);
+
                 stock = new StockEntity
                 {
                     Ticker = symbol,
-                    Name = symbol // You can change this if you fetch the full name elsewhere
+                    Name = companyName
                 };
                 await _stockRepository.AddStockAsync(stock);
             }
 
             foreach (var entry in apiResponse.TimeSeries)
             {
-                // Key is in format "yyyy-MM-dd"
                 if (!DateTime.TryParseExact(entry.Key, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
                     continue;
 
