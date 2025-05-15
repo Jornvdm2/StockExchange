@@ -1,4 +1,5 @@
-﻿using StockExchange.Business.ExternalApi;
+﻿using StockExchange.Business.Domain;
+using StockExchange.Business.ExternalApi;
 using StockExchange.Business.Interfaces;
 using StockExchange.Data.Entities;
 using StockExchange.Data.Interfaces;
@@ -27,15 +28,10 @@ namespace StockExchange.Business.Services
 
         public async Task SaveStockDataAsync(string symbol)
         {
-            var apiResponse = await _alphaVantageClient.GetDailyStockDataAsync(symbol);
-            if (apiResponse?.TimeSeries == null || !apiResponse.TimeSeries.Any())
-                throw new Exception("No data received from Alpha Vantage");
-
             var stock = await _stockRepository.GetStockByTickerAsync(symbol);
             if (stock == null)
             {
                 var companyName = await _alphaVantageClient.GetCompanyNameAsync(symbol);
-
                 stock = new StockEntity
                 {
                     Ticker = symbol,
@@ -44,20 +40,66 @@ namespace StockExchange.Business.Services
                 await _stockRepository.AddStockAsync(stock);
             }
 
-            foreach (var entry in apiResponse.TimeSeries)
+            await SaveTimeSeriesAsync(symbol, stock.Id, "daily");
+            await SaveTimeSeriesAsync(symbol, stock.Id, "weekly");
+            await SaveTimeSeriesAsync(symbol, stock.Id, "5min");
+        }
+
+        public async Task SaveTimeSeriesAsync(string symbol, int stockId, string interval)
+        {
+            Dictionary<string, StockPriceData> timeSeries = null;
+
+            switch (interval)
             {
-                if (!DateTime.TryParseExact(entry.Key, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+                case "daily":
+                    var daily = await _alphaVantageClient.GetDailyStockDataAsync(symbol);
+                    timeSeries = daily?.TimeSeriesDaily;
+                    break;
+                case "weekly":
+                    var weekly = await _alphaVantageClient.GetWeeklyStockDataAsync(symbol);
+                    timeSeries = weekly?.TimeSeriesWeekly;
+                    break;
+                case "5min":
+                    var intraday = await _alphaVantageClient.GetIntradayStockDataAsync(symbol);
+                    timeSeries = intraday?.TimeSeries5Min;
+                    break;
+            }
+
+            if (timeSeries == null || !timeSeries.Any())
+                return;
+
+            foreach (var entry in timeSeries)
+            {
+                if (!DateTime.TryParse(entry.Key, out var date))
                     continue;
 
                 var priceEntity = new StockPriceEntity
                 {
-                    StockId = stock.Id,
-                    Price = entry.Value.Close,
-                    Timestamp = date
+                    StockId = stockId,
+                    Timestamp = date,
+                    Open = entry.Value.Open,
+                    High = entry.Value.High,
+                    Low = entry.Value.Low,
+                    Close = entry.Value.Close,
+                    Volume = entry.Value.Volume,
+                    Interval = interval
                 };
 
                 await _stockPriceRepository.AddStockPriceAsync(priceEntity);
             }
+        }
+        public async Task<IEnumerable<Stock>> SearchStocksAsync(string query)
+        {
+            var stockEntities = await _stockRepository.SearchStocksAsync(query);
+
+            var stocks = stockEntities.Select(entity => new Stock
+            {
+                Id = entity.Id,
+                Name = entity.Name,
+                Ticker = entity.Ticker
+            });
+
+            return stocks;
         }
     }
 }

@@ -4,6 +4,8 @@ using MySql.Data.MySqlClient;
 using StockExchange.Data.Entities;
 using StockExchange.Data.Interfaces;
 using StockExchange.Data;
+using Microsoft.EntityFrameworkCore;
+using System.Data;
 public class StockRepository : Database, IStockRepository
 {
     public StockRepository(string connectionString) : base(connectionString) { }
@@ -35,6 +37,33 @@ public class StockRepository : Database, IStockRepository
         return null;
     }
 
+    public async Task<List<StockEntity>> GetAllStocksAsync()
+    {
+        var stocks = new List<StockEntity>();
+
+        using (var conn = new MySqlConnection(_connectionString))
+        {
+            string query = "SELECT Id, Name, Ticker FROM Stock";
+            MySqlCommand cmd = new MySqlCommand(query, conn);
+
+            await conn.OpenAsync();
+            using (var reader = (MySqlDataReader)await cmd.ExecuteReaderAsync())
+            {
+                while (await reader.ReadAsync())
+                {
+                    stocks.Add(new StockEntity
+                    {
+                        Id = Convert.ToInt32(reader["Id"]),
+                        Name = reader["Name"].ToString(),
+                        Ticker = reader["Ticker"].ToString()
+                    });
+                }
+            }
+        }
+
+        return stocks;
+    }
+
     public async Task AddStockAsync(StockEntity stock)
     {
         using (var conn = new MySqlConnection(_connectionString))
@@ -48,7 +77,42 @@ public class StockRepository : Database, IStockRepository
             var result = await cmd.ExecuteScalarAsync();
             stock.Id = Convert.ToInt32(result); 
         }
-    } 
+    }
+
+    public async Task<IEnumerable<StockEntity>> SearchStocksAsync(string query)
+    {
+        var stocks = new List<StockEntity>();
+
+        using (var conn = new MySqlConnection(_connectionString))
+        {
+            string sql = @"SELECT Id, Name, Ticker 
+                       FROM Stock 
+                       WHERE Name LIKE @Query OR Ticker LIKE @Query 
+                       ORDER BY Name";
+
+            using (var cmd = new MySqlCommand(sql, conn))
+            {
+                cmd.Parameters.AddWithValue("@Query", query + "%");
+
+                await conn.OpenAsync();
+                using (var reader = await cmd.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        stocks.Add(new StockEntity
+                        {
+                            Id = reader.GetInt32("Id"),
+                            Name = reader.GetString("Name"),
+                            Ticker = reader.GetString("Ticker")
+                        });
+                    }
+                }
+            }
+        }
+
+        return stocks;
+    }
+
 }
 
 

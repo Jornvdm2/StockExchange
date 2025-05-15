@@ -11,20 +11,17 @@ namespace StockExchange.Presentation.Controllers
     {
         private readonly IUserService _userService;
 
-        // Inject IUserService in the controller constructor
         public UserController(IUserService userService)
         {
             _userService = userService;
         }
 
-        // Display the registration form (GET)
         [HttpGet]
         public IActionResult Register()
         {
             return View();
         }
 
-        // Handle the form submission (POST)
         [HttpPost]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {

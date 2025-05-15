@@ -33,6 +33,20 @@ namespace StockExchange.Business.ExternalApi
             var bestMatch = result["bestMatches"]?.FirstOrDefault();
             return bestMatch?["2. name"]?.ToString() ?? symbol;
         }
+
+        public async Task<ApiResponse> GetWeeklyStockDataAsync(string symbol)
+        {
+            var url = $"{_baseUrl}?function=TIME_SERIES_WEEKLY&symbol={symbol}&apikey={_apiKey}";
+            var response = await _httpClient.GetStringAsync(url);
+            return JsonConvert.DeserializeObject<ApiResponse>(response);
+        }
+
+        public async Task<ApiResponse> GetIntradayStockDataAsync(string symbol)
+        {
+            var url = $"{_baseUrl}?function=TIME_SERIES_INTRADAY&symbol={symbol}&interval=5min&apikey={_apiKey}&outputsize=full";
+            var response = await _httpClient.GetStringAsync(url);
+            return JsonConvert.DeserializeObject<ApiResponse>(response);
+        }
     }
 
 }

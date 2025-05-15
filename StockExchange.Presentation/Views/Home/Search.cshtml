@@ -1,0 +1,33 @@
+﻿@model IEnumerable<StockExchange.Business.Domain.Stock>
+
+@{
+    ViewData["Title"] = "Search Results";
+}
+
+<h2>Search Results</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No stocks found.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Ticker</th>
+                <th>Name</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var stock in Model)
+            {
+                <tr>
+                    <td>@stock.Ticker</td>
+                    <td>@stock.Name</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+

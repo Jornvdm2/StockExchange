@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using MySql.Data.MySqlClient;
 using StockExchange.Data.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace StockExchange.Data.Repositories
 {
@@ -16,15 +17,22 @@ namespace StockExchange.Data.Repositories
         {
             using (var conn = new MySqlConnection(_connectionString))
             {
-                string query = "INSERT INTO StockPrice (Stock_Id, Price, Timestamp) VALUES (@StockId, @Price, @Timestamp)";
+                string query = "INSERT INTO StockPrice (Stock_Id, Timestamp, Open, High, Low, Close, Volume, `Interval`) VALUES (@StockId, @Timestamp, @Open, @High, @Low, @Close, @Volume, @Interval)";
                 MySqlCommand cmd = new MySqlCommand(query, conn);
                 cmd.Parameters.AddWithValue("@StockId", price.StockId);
-                cmd.Parameters.AddWithValue("@Price", price.Price);
                 cmd.Parameters.AddWithValue("@Timestamp", price.Timestamp);
+                cmd.Parameters.AddWithValue("@Open", price.Open);
+                cmd.Parameters.AddWithValue("@High", price.High);
+                cmd.Parameters.AddWithValue("@Low", price.Low);
+                cmd.Parameters.AddWithValue("@Close", price.Close);
+                cmd.Parameters.AddWithValue("@Volume", price.Volume);
+                cmd.Parameters.AddWithValue("@Interval", price.Interval);
 
                 await conn.OpenAsync();
                 await cmd.ExecuteNonQueryAsync();
             }
         }
+       
+
     }
 }

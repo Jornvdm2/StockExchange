@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using StockExchange.Business.Domain;
 using StockExchange.Business.Interfaces;
-using StockExchange.Data.Entities;
 using StockExchange.Data.Interfaces;
 using StockExchange.Presentation.Models;
 using System.Diagnostics;
@@ -11,19 +11,13 @@ namespace StockExchange.Presentation.Controllers
     public class HomeController : Controller
     {
         private readonly IStockService _stockService;
-        private readonly IStockRepository _stockRepository;
-        private readonly ILogger<StockController> _logger;
 
-        public HomeController(IStockService stockService, IStockRepository stockRepository, ILogger<StockController> logger)
+        public HomeController(IStockService stockService)
         {
             _stockService = stockService;
-            _stockRepository = stockRepository;
-            _logger = logger;
         }
-
         public IActionResult Index()
         {
-            _logger.LogInformation("Loading home page.");
             return View();
         }
 
@@ -31,37 +25,14 @@ namespace StockExchange.Presentation.Controllers
         {
             return View();
         }
-
-        [HttpPost]
-        public async Task<IActionResult> Index(string symbol)
+        public async Task<IActionResult> Search(string query)
         {
-            if (string.IsNullOrWhiteSpace(symbol))
-            {
-                ModelState.AddModelError("", "Stock symbol is required.");
-                return View();
-            }
+            var results = string.IsNullOrWhiteSpace(query)
+                ? new List<Stock>()
+                : await _stockService.SearchStocksAsync(query);
 
-            symbol = symbol.ToUpper();
-
-            try
-            {
-                await _stockService.SaveStockDataAsync(symbol);
-
-                var stock = await _stockRepository.GetStockByTickerAsync(symbol);
-                return View(stock);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error fetching stock data.");
-                ModelState.AddModelError("", "Error fetching stock data.");
-                return View();
-            }
-        }
-
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            return View(results);
         }
     }
 }
+

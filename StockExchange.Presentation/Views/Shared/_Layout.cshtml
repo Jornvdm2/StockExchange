@@ -30,10 +30,14 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Home" asp-action="Portfolio">Portfolio</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Stock" asp-action="Create">Add new stock</a>
+                        </li>
                     </ul>
 
-                    <form class="d-flex" asp-controller="Home" asp-action="Search">
+                    <form class="d-flex" asp-controller="Home" asp-action="Search" method="get">
                         <input class="form-control me-2" type="search" placeholder="Search for stocks" name="query" />
+                        <button class="btn btn-outline-success" type="submit">Search</button>
                     </form>
 
                     <ul class="navbar-nav ml-auto">

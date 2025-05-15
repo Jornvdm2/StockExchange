@@ -23,8 +23,8 @@ namespace StockExchange.Tests.IntegrationTests.BusinessTests
 
             // Assert
             Assert.NotNull(result);
-            Assert.NotNull(result.TimeSeries);
-            Assert.True(result.TimeSeries.Count > 0);
+            Assert.NotNull(result.TimeSeriesDaily);
+            Assert.True(result.TimeSeriesDaily.Count > 0);
         }
     }
 }

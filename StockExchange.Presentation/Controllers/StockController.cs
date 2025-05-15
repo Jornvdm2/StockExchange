@@ -1,7 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using StockExchange.Business.Interfaces;
-using StockExchange.Data.Entities;
 using StockExchange.Data.Interfaces;
+using StockExchange.Presentation.Models;
+using System.Diagnostics;
 using System.Threading.Tasks;
 
 namespace StockExchange.Presentation.Controllers
@@ -16,16 +17,14 @@ namespace StockExchange.Presentation.Controllers
             _stockService = stockService;
             _stockRepository = stockRepository;
         }
-
-        [HttpGet]
-        public IActionResult Index()
+        public IActionResult Create()
         {
             return View();
         }
 
 
         [HttpPost]
-        public async Task<IActionResult> Index(string symbol)
+        public async Task<IActionResult> Create(string symbol)
         {
             if (string.IsNullOrWhiteSpace(symbol))
             {
@@ -34,11 +33,12 @@ namespace StockExchange.Presentation.Controllers
             }
 
             symbol = symbol.ToUpper();
+
+
             await _stockService.SaveStockDataAsync(symbol);
 
             var stock = await _stockRepository.GetStockByTickerAsync(symbol);
-            return View(stock); 
+            return View(stock);
         }
     }
 }
-
