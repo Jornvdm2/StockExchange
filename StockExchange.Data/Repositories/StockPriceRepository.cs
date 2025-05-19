@@ -32,7 +32,45 @@ namespace StockExchange.Data.Repositories
                 await cmd.ExecuteNonQueryAsync();
             }
         }
-       
+
+        public async Task<StockPriceEntity> GetLatestPriceForStockAsync(int stockId)
+        {
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                string query = @"
+            SELECT Id, Stock_Id, Timestamp, Open, High, Low, Close, Volume, `Interval` 
+            FROM StockPrice 
+            WHERE Stock_Id = @StockId 
+            ORDER BY Timestamp DESC 
+            LIMIT 1";
+
+                MySqlCommand cmd = new MySqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@StockId", stockId);
+
+                await conn.OpenAsync();
+
+                using (var reader = (MySqlDataReader)await cmd.ExecuteReaderAsync())
+                {
+                    if (await reader.ReadAsync())
+                    {
+                        return new StockPriceEntity
+                        {
+                            Id = Convert.ToInt32(reader["Id"]),
+                            StockId = Convert.ToInt32(reader["Stock_Id"]),
+                            Timestamp = Convert.ToDateTime(reader["Timestamp"]),
+                            Open = Convert.ToDecimal(reader["Open"]),
+                            High = Convert.ToDecimal(reader["High"]),
+                            Low = Convert.ToDecimal(reader["Low"]),
+                            Close = Convert.ToDecimal(reader["Close"]),
+                            Volume = Convert.ToInt64(reader["Volume"]),
+                            Interval = reader["Interval"].ToString()
+                        };
+                    }
+                }
+            }
+
+            return null;
+        }
 
     }
 }

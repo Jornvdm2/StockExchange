@@ -101,6 +101,19 @@ namespace StockExchange.Business.Services
 
             return stocks;
         }
+
+        public async Task<Stock> GetStockByTickerAsync(string ticker)
+        {
+            var entity = await _stockRepository.GetStockByTickerAsync(ticker);
+            if (entity == null) return null;
+
+            return new Stock
+            {
+                Id = entity.Id,
+                Name = entity.Name,
+                Ticker = entity.Ticker
+            };
+        }
     }
 }
 

@@ -13,8 +13,8 @@ namespace StockExchange.Data.Interfaces
         Task<StockEntity> GetStockByTickerAsync(string ticker);
         Task AddStockAsync(StockEntity stock);
         Task<List<StockEntity>> GetAllStocksAsync();
-         Task<IEnumerable<StockEntity>> SearchStocksAsync(string query);
-        
+        Task<IEnumerable<StockEntity>> SearchStocksAsync(string query);
+        Task<StockEntity> GetStockByIdAsync(int id);
     }
 
 }

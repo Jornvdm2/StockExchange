@@ -40,5 +40,30 @@ namespace StockExchange.Presentation.Controllers
             var stock = await _stockRepository.GetStockByTickerAsync(symbol);
             return View(stock);
         }
+
+        public async Task<IActionResult> Detail(string ticker)
+        {
+            if (string.IsNullOrWhiteSpace(ticker))
+            {
+                return BadRequest("Ticker symbol is required");
+            }
+
+            var stock = await _stockService.GetStockByTickerAsync(ticker);
+            if (stock == null)
+            {
+                return NotFound();
+            }
+
+
+            var viewModel = new StockDetailViewModel
+            {
+                StockId = stock.Id,
+                Name = stock.Name,
+                Ticker = stock.Ticker,
+
+            };
+
+            return View(viewModel);
+        }
     }
 }

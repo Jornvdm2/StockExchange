@@ -31,13 +31,16 @@ namespace StockExchange.Business.Services
             return true;
         }
 
-        public async Task<bool> LoginAsync(string username, string password)
+        public async Task<UserEntity?> LoginAsync(string username, string password)
         {
             var user = await _userRepository.GetUserByUsernameAsync(username);
-            if (user == null)
-                return false;
 
-            return BCrypt.Net.BCrypt.Verify(password, user.Password);
+            if (user != null && BCrypt.Net.BCrypt.Verify(password, user.Password))
+            {
+                return user;
+            }
+
+            return null;
         }
     }
 }

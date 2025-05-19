@@ -13,5 +13,6 @@ namespace StockExchange.Business.Interfaces
         Task SaveStockDataAsync(string symbol);
         Task SaveTimeSeriesAsync(string symbol, int stockId, string interval);
         Task<IEnumerable<Stock>> SearchStocksAsync(string query);
+        Task<Stock> GetStockByTickerAsync(string ticker);
     }
 }

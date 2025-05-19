@@ -6,7 +6,9 @@ using System.Threading.Tasks;
 
 namespace StockExchange.Business.Domain
 {
-    internal class Portfolio
+    public class Portfolio
     {
+        public int UserId { get; set; }
+        public List<StockHolding> Holdings { get; set; } = new List<StockHolding>();
     }
 }

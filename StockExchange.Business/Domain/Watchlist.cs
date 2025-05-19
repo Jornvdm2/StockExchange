@@ -6,7 +6,9 @@ using System.Threading.Tasks;
 
 namespace StockExchange.Business.Domain
 {
-    internal class Watchlist
+    public class Watchlist
     {
+        public int UserId { get; set; }
+        public List<WatchedStock> Stocks { get; set; } = new List<WatchedStock>();
     }
 }

@@ -59,16 +59,15 @@ namespace StockExchange.Presentation.Controllers
         {
             if (ModelState.IsValid)
             {
-                var result = await _userService.LoginAsync(model.Username, model.Password);
+                var user = await _userService.LoginAsync(model.Username, model.Password);
 
-                if (result)
+                if (user != null)
                 {
-                    HttpContext.Session.SetString("Username", model.Username);
+                    model.UserId = user.Id; 
+
+                    HttpContext.Session.SetInt32("UserId", model.UserId);
+                    HttpContext.Session.SetString("Username", user.Username);
                     return RedirectToAction("Index", "Home");
-                }
-                else
-                {
-                    ModelState.AddModelError("", "Invalid login credentials.");
                 }
             }
 

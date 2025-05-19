@@ -1,4 +1,5 @@
-﻿using System;
+﻿using StockExchange.Data.Entities;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -9,6 +10,6 @@ namespace StockExchange.Business.Interfaces
     public interface IUserService
     {
         Task<bool> RegisterUserAsync(string username, string email, string password);
-        Task<bool> LoginAsync(string username, string password);
+        Task<UserEntity?> LoginAsync(string username, string password);
     }
 }

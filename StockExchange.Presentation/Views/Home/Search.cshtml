@@ -8,7 +8,9 @@
 
 @if (!Model.Any())
 {
-    <div class="alert alert-info">No stocks found.</div>
+    <div class="alert alert-info">
+        No stocks found.
+    </div>
 }
 else
 {
@@ -17,6 +19,7 @@ else
             <tr>
                 <th>Ticker</th>
                 <th>Name</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -25,9 +28,16 @@ else
                 <tr>
                     <td>@stock.Ticker</td>
                     <td>@stock.Name</td>
+                    <td>
+                        <a asp-controller="Stock" asp-action="Detail" asp-route-ticker="@stock.Ticker" class="btn btn-info btn-sm">
+                            Details
+                        </a>
+                        <a asp-controller="Stock" asp-action="Buy" asp-route-ticker="@stock.Ticker" class="btn btn-success btn-sm">
+                            Buy
+                        </a>
+                    </td>
                 </tr>
             }
         </tbody>
     </table>
 }
-
