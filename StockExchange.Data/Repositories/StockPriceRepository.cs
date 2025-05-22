@@ -33,19 +33,21 @@ namespace StockExchange.Data.Repositories
             }
         }
 
-        public async Task<StockPriceEntity> GetLatestPriceForStockAsync(int stockId)
+        public async Task<StockPriceEntity> GetLatestPriceForStockAsync(int stockId, DateTime currentTime)
         {
             using (var conn = new MySqlConnection(_connectionString))
             {
                 string query = @"
-            SELECT Id, Stock_Id, Timestamp, Open, High, Low, Close, Volume, `Interval` 
-            FROM StockPrice 
-            WHERE Stock_Id = @StockId 
-            ORDER BY Timestamp DESC 
-            LIMIT 1";
+            SELECT Id, Stock_Id, Timestamp, Open, High, Low, Close, Volume, `Interval`
+            FROM StockPrice
+            WHERE Stock_Id = @StockId
+            AND Timestamp <= @CurrentTime
+            ORDER BY Timestamp DESC
+            LIMIT 1;";
 
                 MySqlCommand cmd = new MySqlCommand(query, conn);
                 cmd.Parameters.AddWithValue("@StockId", stockId);
+                cmd.Parameters.AddWithValue("@CurrentTime", currentTime);
 
                 await conn.OpenAsync();
 

@@ -13,17 +13,13 @@ namespace StockExchange.Presentation.Controllers
     public class StockController : Controller
     {
         private readonly IStockService _stockService;
-        private readonly PortfolioService _portfolioService;
+        private readonly IPortfolioService _portfolioService;
         private readonly IStockPriceService _stockPriceService;
-        public StockController(IStockService stockService, PortfolioService portfolioService, IStockPriceService stockPriceService)
+        public StockController(IStockService stockService, IPortfolioService portfolioService, IStockPriceService stockPriceService)
         {
             _stockService = stockService;
             _portfolioService = portfolioService;
             _stockPriceService = stockPriceService;
-        }
-        public IActionResult Create()
-        {
-            return View();
         }
 
 
@@ -109,5 +105,20 @@ namespace StockExchange.Presentation.Controllers
             return View(viewModel);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetLatestPrice(int stockId)
+        {
+            var price = await _stockPriceService.GetLatestPriceAsync(stockId);
+            if (price == null)
+            {
+                return NotFound();
+            }
+
+            return Json(new
+            {
+                currentPrice = price.Close,
+                timestamp = price.Timestamp.ToLocalTime().ToString("o") 
+            });
+        }
     }
 }

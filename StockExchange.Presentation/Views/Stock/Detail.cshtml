@@ -7,15 +7,13 @@
 <div class="card">
     <div class="card-header">
         <h2>@Model.Name (@Model.Ticker)</h2>
-        <h4>Latest Price: $@Model.CurrentPrice</h4>
-        <small>As of: @Model.Timestamp.ToString("g")</small>
+        <h4>Latest Price: $<span id="latestPrice">@Model.CurrentPrice</span></h4>
+        <small id="priceTimestamp">As of: @Model.Timestamp.ToString("g")</small>
     </div>
     <div class="card-body">
         @if (Model.Ticker != null)
         {
             <div class="row">
-
-
                 <div class="col-md-6">
                     <a href="@Url.Action("Buy", "Stock", new { ticker = Model.Ticker })" class="btn btn-success">
                         Buy Shares
@@ -23,6 +21,9 @@
 
                     <a href="@Url.Action("Sell", "Stock", new { ticker = Model.Ticker })" class="btn btn-danger ml-3">
                         Sell Shares
+                    </a>
+                    <a href="@Url.Action("History", "Transaction", new { ticker = Model.Ticker })" class="btn btn-primary mt-3">
+                        View Transaction History
                     </a>
                 </div>
             </div>
@@ -33,3 +34,23 @@
         }
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        async function updateLatestPrice() {
+            try {
+                console.log('@Url.Action("GetLatestPrice", "Stock")?stockId=@Model.StockId');
+                const response = await fetch('@Url.Action("GetLatestPrice", "Stock")?stockId=@Model.StockId');
+                if (!response.ok) throw new Error("Failed to fetch latest price");
+                const data = await response.json();
+
+                document.getElementById("latestPrice").innerText = data.currentPrice.toFixed(2);
+                document.getElementById("priceTimestamp").innerText = "As of: " + new Date(data.timestamp).toLocaleString();
+            } catch (err) {
+                console.error("Error updating price:", err);
+            }
+        }
+        updateLatestPrice();
+        setInterval(updateLatestPrice, 10000);
+    </script>
+}

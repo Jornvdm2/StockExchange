@@ -29,12 +29,13 @@ builder.Services.AddHttpClient<AlphaVantageClient>()
 builder.Services.AddScoped<IStockPriceService, StockPriceService>();
 builder.Services.AddScoped<IStockService, StockService>();
 builder.Services.AddScoped<IUserService, UserService>();
-builder.Services.AddScoped<PortfolioService>(); 
-
+builder.Services.AddScoped<ITransactionService, TransactionService>();
+builder.Services.AddScoped<IPortfolioService, PortfolioService>();
 builder.Services.AddScoped<IStockRepository>(sp => new StockRepository(connectionString));
 builder.Services.AddScoped<IStockPriceRepository>(sp => new StockPriceRepository(connectionString));
 builder.Services.AddScoped<IUserRepository>(sp => new UserRepository(connectionString));
-builder.Services.AddScoped<IUser_StockRepository>(sp => new User_StockRepository(connectionString)); 
+builder.Services.AddScoped<IUser_StockRepository>(sp => new User_StockRepository(connectionString));
+builder.Services.AddScoped<ITransactionRepository>(sp => new TransactionRepository(connectionString));
 
 builder.Services.AddControllersWithViews();
 

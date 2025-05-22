@@ -20,7 +20,8 @@ namespace StockExchange.Business.Services
 
         public async Task<StockPrice> GetLatestPriceAsync(int stockId)
         {
-            var entity = await _stockPriceRepository.GetLatestPriceForStockAsync(stockId);
+            var currentTime = DateTime.Now;
+            var entity = await _stockPriceRepository.GetLatestPriceForStockAsync(stockId, currentTime);
 
             if (entity == null)
                 return null;

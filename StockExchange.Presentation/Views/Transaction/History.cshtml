@@ -1,0 +1,42 @@
+﻿@model List<StockExchange.Business.Domain.Transaction>
+
+@{
+    ViewData["Title"] = "Transaction History";
+    var ticker = ViewBag.Ticker as string;
+    var amsterdamTimeZone = TimeZoneInfo.FindSystemTimeZoneById("W. Europe Standard Time");
+}
+
+<h2>Transaction History for @ticker</h2>
+
+@if (Model.Any())
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Total Value</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var transaction in Model)
+            {
+                var utcDate = DateTime.SpecifyKind(transaction.TransactionDate, DateTimeKind.Utc);
+                var localDate = TimeZoneInfo.ConvertTimeFromUtc(utcDate, amsterdamTimeZone);
+                <tr>
+                    <td>@localDate.ToString("g")</td>
+                    <td>@transaction.TransactionType.ToUpper()</td>
+                    <td>@transaction.Quantity</td>
+                    <td>$@transaction.Price.ToString("F2")</td>
+                    <td>$@((transaction.Quantity * transaction.Price).ToString("F2"))</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>No transactions found for this stock.</p>
+}

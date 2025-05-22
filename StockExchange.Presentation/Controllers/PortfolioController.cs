@@ -2,14 +2,15 @@
 using StockExchange.Business.Domain;
 using StockExchange.Data.Interfaces;
 using System.Threading.Tasks;
+using StockExchange.Business.Interfaces;
 
 namespace StockExchange.Presentation.Controllers
 {
     public class PortfolioController : Controller
     {
-        private readonly PortfolioService _portfolioService;
+        private readonly IPortfolioService _portfolioService;
 
-        public PortfolioController(PortfolioService portfolioService)
+        public PortfolioController(IPortfolioService portfolioService)
         {
             _portfolioService = portfolioService;
         }
