@@ -14,30 +14,22 @@
 }
 else
 {
-    <table class="table table-striped">
+    <table class="table table-striped table-hover">
         <thead>
             <tr>
                 <th>Ticker</th>
                 <th>Name</th>
-                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
             @foreach (var stock in Model)
             {
-                <tr>
+                <tr style="cursor: pointer;" onclick="location.href='@Url.Action("Detail", "Stock", new { ticker = stock.Ticker })'">
                     <td>@stock.Ticker</td>
                     <td>@stock.Name</td>
-                    <td>
-                        <a asp-controller="Stock" asp-action="Detail" asp-route-ticker="@stock.Ticker" class="btn btn-info btn-sm">
-                            Details
-                        </a>
-                        <a asp-controller="Stock" asp-action="Buy" asp-route-ticker="@stock.Ticker" class="btn btn-success btn-sm">
-                            Buy
-                        </a>
-                    </td>
                 </tr>
             }
         </tbody>
     </table>
 }
+
