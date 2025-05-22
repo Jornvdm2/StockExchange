@@ -16,13 +16,18 @@ namespace StockExchange.Presentation.Controllers
             _stockRepository = stockRepository;
         }
 
-        public async Task<IActionResult> Index(int userId)
+        public async Task<IActionResult> Index()
         {
-            var portfolio = await _portfolioService.GetPortfolioAsync(userId);
+            int? userId = HttpContext.Session.GetInt32("UserId");
+            if (userId == null || userId == 0)
+            {
+                return RedirectToAction("Login", "User");
+            }
+
+            var portfolio = await _portfolioService.GetPortfolioAsync(userId.Value);
             return View(portfolio);
         }
 
-        [HttpPost]
         [HttpPost]
         public async Task<IActionResult> BuyStock(string ticker, int quantity)
         {
