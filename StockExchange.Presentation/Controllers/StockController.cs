@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using StockExchange.Business.Domain;
 using StockExchange.Business.Interfaces;
 using StockExchange.Data.Interfaces;
+using StockExchange.Data.Repositories;
 using StockExchange.Presentation.Models;
 using System.Diagnostics;
 using System.Threading.Tasks;
@@ -10,12 +12,12 @@ namespace StockExchange.Presentation.Controllers
     public class StockController : Controller
     {
         private readonly IStockService _stockService;
-        private readonly IStockRepository _stockRepository;
+        private readonly PortfolioService _portfolioService;
 
-        public StockController(IStockService stockService, IStockRepository stockRepository)
+        public StockController(IStockService stockService, PortfolioService portfolioService)
         {
             _stockService = stockService;
-            _stockRepository = stockRepository;
+            _portfolioService = portfolioService;
         }
         public IActionResult Create()
         {
@@ -31,39 +33,30 @@ namespace StockExchange.Presentation.Controllers
                 ModelState.AddModelError("", "Stock symbol is required.");
                 return View();
             }
-
             symbol = symbol.ToUpper();
-
-
             await _stockService.SaveStockDataAsync(symbol);
-
-            var stock = await _stockRepository.GetStockByTickerAsync(symbol);
-            return View(stock);
+            return View();
         }
 
         public async Task<IActionResult> Detail(string ticker)
         {
-            if (string.IsNullOrWhiteSpace(ticker))
-            {
-                return BadRequest("Ticker symbol is required");
-            }
+            int? userId = HttpContext.Session.GetInt32("UserId");
 
-            var stock = await _stockService.GetStockByTickerAsync(ticker);
+            var stock = await _portfolioService.GetStockWithOwnerAsync(userId, ticker);
             if (stock == null)
             {
                 return NotFound();
             }
 
-
             var viewModel = new StockDetailViewModel
             {
-                StockId = stock.Id,
-                Name = stock.Name,
                 Ticker = stock.Ticker,
-
+                Name = stock.Name,
+                QuantityOwned = stock.QuantityOwned
             };
 
             return View(viewModel);
         }
+
     }
 }

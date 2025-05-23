@@ -8,12 +8,10 @@ namespace StockExchange.Presentation.Controllers
     public class PortfolioController : Controller
     {
         private readonly PortfolioService _portfolioService;
-        private readonly IStockRepository _stockRepository;
 
-        public PortfolioController(PortfolioService portfolioService, IStockRepository stockRepository)
+        public PortfolioController(PortfolioService portfolioService)
         {
             _portfolioService = portfolioService;
-            _stockRepository = stockRepository;
         }
 
         public async Task<IActionResult> Index()
@@ -31,25 +29,35 @@ namespace StockExchange.Presentation.Controllers
         [HttpPost]
         public async Task<IActionResult> BuyStock(string ticker, int quantity)
         {
-            var stock = await _stockRepository.GetStockByTickerAsync(ticker);
-
-            if (stock == null)
-            {
-                ModelState.AddModelError("", "Invalid stock ticker.");
-                return View();
-            }
-
             int? userId = HttpContext.Session.GetInt32("UserId");
             if (userId == null || userId == 0)
             {
-                return RedirectToAction("Login", "User"); 
+                return RedirectToAction("Login", "User");
             }
 
-            await _portfolioService.BuyStockAsync(userId.Value, stock.Id, quantity);
+            var success = await _portfolioService.BuyStockAsync(userId.Value, ticker, quantity);
+
+            if (!success)
+            {
+                ModelState.AddModelError("", "Failed to buy stock. Please check the ticker and quantity.");
+                return View();
+            }
 
             return RedirectToAction("Index", new { userId = userId.Value });
         }
 
-
+        [HttpPost]
+        public async Task<IActionResult> SellStock(string ticker, int quantity)
+        {
+            int? userId = HttpContext.Session.GetInt32("UserId");
+            if (userId == null || userId == 0)
+            {
+                return RedirectToAction("Login", "User");
+            }
+            await _portfolioService.SellStockAsync(userId.Value, ticker, quantity);
+            return RedirectToAction("Index", "Portfolio");
+        }
     }
 }
+
+    

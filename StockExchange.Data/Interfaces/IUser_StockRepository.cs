@@ -9,8 +9,9 @@ namespace StockExchange.Data.Interfaces
 {
     public interface IUser_StockRepository
     {
-        Task AddStockAsync(User_StockEntity userStock);
-        Task SellStockAsync(User_StockEntity userStock);
+        Task UpdateStockAsync(User_StockEntity userStock, bool isAdding);
         Task<List<User_StockEntity>> GetByUserIdAndStatusAsync(int userId, StockStatus status);
+        Task DeleteStockAsync(int userId, int stockId);
+        Task<User_StockEntity?> GetByUserIdAndStockIdAsync(int userId, int stockId);
     }
 }

@@ -11,5 +11,6 @@
         public decimal? Low { get; set; }
         public decimal? Close { get; set; }
         public long? Volume { get; set; }
+        public int? QuantityOwned { get; set; }
     }
 }

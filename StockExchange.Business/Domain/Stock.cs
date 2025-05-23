@@ -11,5 +11,6 @@ namespace StockExchange.Business.Domain
         public int Id { get; set; }
         public string Name { get; set; }
         public string Ticker { get; set; }
+        public int QuantityOwned { get; set; }
     }
 }

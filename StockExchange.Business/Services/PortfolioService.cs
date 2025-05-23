@@ -48,21 +48,69 @@ namespace StockExchange.Business.Domain
                 Holdings = holdings
             };
         }
-        public async Task<bool> BuyStockAsync(int userId, int stockId, int quantity)
+        public async Task<bool> BuyStockAsync(int userId, string ticker, int quantity)
         {
-           
-                var userStock = new User_StockEntity
-                {
-                    UserId = userId,
-                    StockId = stockId,
-                    StockStatus = StockStatus.Owned, 
-                    StockAmount = quantity
-                };
+            var stock = await _stockRepository.GetStockByTickerAsync(ticker);
+          
+            var userStock = new User_StockEntity
+            {
+                UserId = userId,
+                StockId = stock.Id, 
+                StockStatus = StockStatus.Owned,
+                StockAmount = quantity
+            };
 
-                await _userStockRepository.AddStockAsync(userStock);
-            
+            await _userStockRepository.UpdateStockAsync(userStock, isAdding: true);
 
-            return true; 
+            return true;
+        }
+
+        public async Task SellStockAsync(int userId, string ticker, int amount)
+        {
+            var stock = await _stockRepository.GetStockByTickerAsync(ticker);
+            if (stock == null)
+                throw new InvalidOperationException("Invalid stock ticker.");
+
+            var userStock = await _userStockRepository.GetByUserIdAndStockIdAsync(userId, stock.Id);
+
+            int amountToSell = Math.Min(amount, userStock.StockAmount ?? 0);
+
+            var updatedStock = new User_StockEntity
+            {
+                UserId = userId,
+                StockId = stock.Id,
+                StockAmount = amountToSell,
+                StockStatus = StockStatus.Owned
+            };
+
+            await _userStockRepository.UpdateStockAsync(updatedStock, isAdding: false);
+
+            var updated = await _userStockRepository.GetByUserIdAndStockIdAsync(userId, stock.Id);
+            if ((updated?.StockAmount ?? 0) <= 0)
+            {
+                await _userStockRepository.DeleteStockAsync(userId, stock.Id);
+            }
+        }
+        public async Task<Stock> GetStockWithOwnerAsync(int? userId, string ticker)
+        {
+            var stock = await _stockRepository.GetStockByTickerAsync(ticker);
+            if (stock == null)
+                return null;
+
+            int quantity = 0;
+            if (userId.HasValue)
+            {
+                var userStock = await _userStockRepository.GetByUserIdAndStockIdAsync(userId.Value, stock.Id);
+                quantity = userStock?.StockAmount ?? 0;
+            }
+
+            return new Stock
+            {
+                Id = stock.Id,
+                Name = stock.Name,
+                Ticker = stock.Ticker,
+                QuantityOwned = quantity
+            };
         }
 
     }
