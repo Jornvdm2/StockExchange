@@ -1,0 +1,20 @@
+﻿@model StockExchange.Presentation.Models.StockDetailViewModel
+
+@{
+    ViewData["Title"] = $"Sell Shares - {Model.Ticker}";
+}
+
+<h2>Sell Shares for @Model.Name (@Model.Ticker)</h2>
+
+<p>You currently own <strong>@Model.QuantityOwned</strong> shares.</p>
+
+<form asp-controller="Portfolio" asp-action="SellStock" method="post">
+    <input type="hidden" name="ticker" value="@Model.Ticker" />
+
+    <div class="form-group">
+        <label for="quantity">Quantity to Sell:</label>
+        <input type="number" id="quantity" name="quantity" class="form-control" value="1" min="1" max="@Model.QuantityOwned" />
+    </div>
+
+    <button type="submit" class="btn btn-danger mt-3">Sell Shares</button>
+</form>

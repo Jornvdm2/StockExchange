@@ -112,7 +112,6 @@ namespace StockExchange.Business.Domain
                 QuantityOwned = quantity
             };
         }
-
     }
 }
 

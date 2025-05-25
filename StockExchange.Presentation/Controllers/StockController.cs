@@ -38,6 +38,54 @@ namespace StockExchange.Presentation.Controllers
             return View();
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Buy(string ticker)
+        {
+            int? userId = HttpContext.Session.GetInt32("UserId");
+            if (!userId.HasValue)
+                return RedirectToAction("Login", "User");
+
+            var stock = await _stockService.GetStockByTickerAsync(ticker);
+            if (stock == null)
+                return NotFound();
+
+            var portfolio = await _portfolioService.GetPortfolioAsync(userId.Value);
+            var holding = portfolio.Holdings.FirstOrDefault(h => h.Ticker == ticker);
+
+            var model = new StockDetailViewModel
+            {
+                Ticker = stock.Ticker,
+                Name = stock.Name,
+                QuantityOwned = holding?.Quantity ?? 0
+            };
+
+            return View(model);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Sell(string ticker)
+        {
+            int? userId = HttpContext.Session.GetInt32("UserId");
+            if (!userId.HasValue)
+                return RedirectToAction("Login", "User");
+
+            var stock = await _stockService.GetStockByTickerAsync(ticker);
+            if (stock == null)
+                return NotFound();
+
+            var portfolio = await _portfolioService.GetPortfolioAsync(userId.Value);
+            var holding = portfolio.Holdings.FirstOrDefault(h => h.Ticker == ticker);
+
+            var model = new StockDetailViewModel
+            {
+                Ticker = stock.Ticker,
+                Name = stock.Name,
+                QuantityOwned = holding?.Quantity ?? 0
+            };
+
+            return View(model);
+        }
+
         public async Task<IActionResult> Detail(string ticker)
         {
             int? userId = HttpContext.Session.GetInt32("UserId");
