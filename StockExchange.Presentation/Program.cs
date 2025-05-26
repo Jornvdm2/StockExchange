@@ -26,6 +26,7 @@ builder.Services.AddHttpClient<AlphaVantageClient>()
         return new AlphaVantageClient(httpClient, apiKey);
     });
 
+builder.Services.AddScoped<IStockPriceService, StockPriceService>();
 builder.Services.AddScoped<IStockService, StockService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<PortfolioService>(); 

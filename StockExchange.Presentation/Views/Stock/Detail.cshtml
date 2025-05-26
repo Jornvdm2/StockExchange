@@ -7,6 +7,8 @@
 <div class="card">
     <div class="card-header">
         <h2>@Model.Name (@Model.Ticker)</h2>
+        <h4>Latest Price: $@Model.CurrentPrice</h4>
+        <small>As of: @Model.Timestamp.ToString("g")</small>
     </div>
     <div class="card-body">
         @if (Model.Ticker != null)

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using StockExchange.Business.Domain;
 using StockExchange.Business.Interfaces;
+using StockExchange.Business.Services;
 using StockExchange.Data.Interfaces;
 using StockExchange.Data.Repositories;
 using StockExchange.Presentation.Models;
@@ -13,11 +14,12 @@ namespace StockExchange.Presentation.Controllers
     {
         private readonly IStockService _stockService;
         private readonly PortfolioService _portfolioService;
-
-        public StockController(IStockService stockService, PortfolioService portfolioService)
+        private readonly IStockPriceService _stockPriceService;
+        public StockController(IStockService stockService, PortfolioService portfolioService, IStockPriceService stockPriceService)
         {
             _stockService = stockService;
             _portfolioService = portfolioService;
+            _stockPriceService = stockPriceService;
         }
         public IActionResult Create()
         {
@@ -91,16 +93,17 @@ namespace StockExchange.Presentation.Controllers
             int? userId = HttpContext.Session.GetInt32("UserId");
 
             var stock = await _portfolioService.GetStockWithOwnerAsync(userId, ticker);
-            if (stock == null)
-            {
-                return NotFound();
-            }
+            var latestPrice = await _stockPriceService.GetLatestPriceAsync(stock.Id);
 
             var viewModel = new StockDetailViewModel
             {
+                StockId = stock.Id,
                 Ticker = stock.Ticker,
                 Name = stock.Name,
-                QuantityOwned = stock.QuantityOwned
+                QuantityOwned = stock.QuantityOwned,
+                CurrentPrice = latestPrice?.Close ?? 0,
+                Timestamp = latestPrice?.Timestamp ?? DateTime.MinValue
+
             };
 
             return View(viewModel);

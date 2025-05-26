@@ -10,5 +10,6 @@ namespace StockExchange.Data.Interfaces
     public interface IStockPriceRepository
     {
         Task AddStockPriceAsync(StockPriceEntity price);
+        Task<StockPriceEntity> GetLatestPriceForStockAsync(int stockId);
     }
 }

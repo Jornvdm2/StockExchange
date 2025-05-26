@@ -1,4 +1,7 @@
-﻿using System;
+﻿using StockExchange.Business.Domain;
+using StockExchange.Business.Interfaces;
+using StockExchange.Data.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,7 +9,34 @@ using System.Threading.Tasks;
 
 namespace StockExchange.Business.Services
 {
-    public class StockPriceService
+    public class StockPriceService : IStockPriceService
     {
+        private readonly IStockPriceRepository _stockPriceRepository;
+
+        public StockPriceService(IStockPriceRepository stockPriceRepository)
+        {
+            _stockPriceRepository = stockPriceRepository;
+        }
+
+        public async Task<StockPrice> GetLatestPriceAsync(int stockId)
+        {
+            var entity = await _stockPriceRepository.GetLatestPriceForStockAsync(stockId);
+
+            if (entity == null)
+                return null;
+
+            return new StockPrice
+            {
+                Id = entity.Id,
+                StockId = entity.StockId,
+                Timestamp = entity.Timestamp,
+                Open = entity.Open,
+                High = entity.High,
+                Low = entity.Low,
+                Close = entity.Close,
+                Volume = entity.Volume,
+                Interval = entity.Interval
+            };
+        }
     }
 }
