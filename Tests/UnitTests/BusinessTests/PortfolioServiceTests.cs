@@ -1,0 +1,131 @@
+﻿using Moq;
+using StockExchange.Business.Domain;
+using StockExchange.Business.Interfaces;
+using StockExchange.Data.Entities;
+using StockExchange.Data.Interfaces;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace StockExchange.Tests.UnitTests.BusinessTests
+{
+    public class PortfolioServiceTests
+    {
+        [Fact]
+        public async Task GetPortfolioAsync_UserHasOwnedStocks_ReturnsCorrectPortfolio()
+        {
+            // Arrange
+            var userId = 1;
+            var userStocks = new List<User_StockEntity>
+            {
+        new User_StockEntity { StockId = 101, StockAmount = 10 },
+        new User_StockEntity { StockId = 102, StockAmount = 5 }
+            };
+
+            var mockUserStockRepo = new Mock<IUser_StockRepository>();
+            var mockStockRepo = new Mock<IStockRepository>();
+            var mockTransactionService = new Mock<ITransactionService>();
+            var mockPriceService = new Mock<IStockPriceService>();
+
+            mockUserStockRepo.Setup(r => r.GetByUserIdAndStatusAsync(userId, StockStatus.Owned)).ReturnsAsync(userStocks);
+            mockStockRepo.Setup(r => r.GetStockByIdAsync(101)).ReturnsAsync(new StockEntity { Id = 101, Name = "TestStock1", Ticker = "TST1" });
+            mockStockRepo.Setup(r => r.GetStockByIdAsync(102)).ReturnsAsync(new StockEntity { Id = 102, Name = "TestStock2", Ticker = "TST2" });
+
+            var service = new PortfolioService(mockUserStockRepo.Object, mockStockRepo.Object, mockTransactionService.Object, mockPriceService.Object);
+
+            // Act
+            var result = await service.GetPortfolioAsync(userId);
+
+            // Assert
+            Assert.Equal(2, result.Holdings.Count);
+            Assert.Equal("TST1", result.Holdings[0].Ticker);
+            Assert.Equal(10, result.Holdings[0].Quantity);
+        }
+
+        [Fact]
+        public async Task BuyStockAsync_ValidStock_AddsStockAndRecordsTransaction()
+        {
+            // Arrange
+            var userId = 1;
+            var ticker = "TST";
+            var quantity = 10;
+            var stockEntity = new StockEntity { Id = 200, Ticker = ticker };
+
+            var mockUserStockRepo = new Mock<IUser_StockRepository>();
+            var mockStockRepo = new Mock<IStockRepository>();
+            var mockTransactionService = new Mock<ITransactionService>();
+            var mockPriceService = new Mock<IStockPriceService>();
+
+            mockStockRepo.Setup(r => r.GetStockByTickerAsync(ticker)).ReturnsAsync(stockEntity);
+            mockPriceService.Setup(p => p.GetLatestPriceAsync(stockEntity.Id)).ReturnsAsync(new StockPrice { Close = 100 });
+
+            var service = new PortfolioService(mockUserStockRepo.Object, mockStockRepo.Object, mockTransactionService.Object, mockPriceService.Object);
+
+            // Act
+            var result = await service.BuyStockAsync(userId, ticker, quantity);
+
+            // Assert
+            Assert.True(result);
+            mockUserStockRepo.Verify(r => r.UpdateStockAsync(It.IsAny<User_StockEntity>(), true), Times.Once);
+            mockTransactionService.Verify(t => t.RecordTransactionAsync(It.Is<Transaction>(tr => tr.TransactionType == "buy")), Times.Once);
+        }
+
+        [Fact]
+        public async Task SellStockAsync_StockExistsAndSufficientAmount_ProcessesSale()
+        {
+            // Arrange
+            var userId = 1;
+            var ticker = "TST";
+            var amountToSell = 5;
+            var stock = new StockEntity { Id = 300, Ticker = ticker };
+            var userStock = new User_StockEntity { StockAmount = 10 };
+
+            var mockUserStockRepo = new Mock<IUser_StockRepository>();
+            var mockStockRepo = new Mock<IStockRepository>();
+            var mockTransactionService = new Mock<ITransactionService>();
+            var mockPriceService = new Mock<IStockPriceService>();
+
+            mockStockRepo.Setup(r => r.GetStockByTickerAsync(ticker)).ReturnsAsync(stock);
+            mockUserStockRepo.Setup(r => r.GetByUserIdAndStockIdAsync(userId, stock.Id)).ReturnsAsync(userStock);
+            mockPriceService.Setup(p => p.GetLatestPriceAsync(stock.Id)).ReturnsAsync(new StockPrice { Close = 50 });
+
+            var service = new PortfolioService(mockUserStockRepo.Object, mockStockRepo.Object, mockTransactionService.Object, mockPriceService.Object);
+
+            // Act
+            await service.SellStockAsync(userId, ticker, amountToSell);
+
+            // Assert
+            mockUserStockRepo.Verify(r => r.UpdateStockAsync(It.Is<User_StockEntity>(s => s.StockAmount == amountToSell), false), Times.Once);
+            mockTransactionService.Verify(t => t.RecordTransactionAsync(It.Is<Transaction>(tr => tr.TransactionType == "sell")), Times.Once);
+        }
+
+        [Fact]
+        public async Task GetStockWithOwnerAsync_StockExistsAndUserOwnsSome_ReturnsStockWithQuantity()
+        {
+            // Arrange
+            var userId = 1;
+            var ticker = "TST";
+            var stock = new StockEntity { Id = 400, Ticker = ticker, Name = "Test" };
+            var userStock = new User_StockEntity { StockAmount = 7 };
+
+            var mockUserStockRepo = new Mock<IUser_StockRepository>();
+            var mockStockRepo = new Mock<IStockRepository>();
+            var mockTransactionService = new Mock<ITransactionService>();
+            var mockPriceService = new Mock<IStockPriceService>();
+
+            mockStockRepo.Setup(r => r.GetStockByTickerAsync(ticker)).ReturnsAsync(stock);
+            mockUserStockRepo.Setup(r => r.GetByUserIdAndStockIdAsync(userId, stock.Id)).ReturnsAsync(userStock);
+
+            var service = new PortfolioService(mockUserStockRepo.Object, mockStockRepo.Object, mockTransactionService.Object, mockPriceService.Object);
+
+            // Act
+            var result = await service.GetStockWithOwnerAsync(userId, ticker);
+
+            // Assert
+            Assert.Equal(7, result.QuantityOwned);
+        }
+
+    }
+}

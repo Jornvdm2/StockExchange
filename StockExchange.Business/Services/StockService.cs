@@ -12,12 +12,12 @@ namespace StockExchange.Business.Services
 {
     public class StockService : IStockService
     {
-        private readonly AlphaVantageClient _alphaVantageClient;
+        private readonly IAlphaVantageClient _alphaVantageClient;
         private readonly IStockRepository _stockRepository;
         private readonly IStockPriceRepository _stockPriceRepository;
 
         public StockService(
-            AlphaVantageClient alphaVantageClient,
+            IAlphaVantageClient alphaVantageClient,
             IStockRepository stockRepository,
             IStockPriceRepository stockPriceRepository)
         {

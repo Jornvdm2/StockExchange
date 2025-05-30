@@ -52,7 +52,7 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
         }
 
         [Fact]
-        public async Task LoginAsync_UserNotFound_ReturnsFalse()
+        public async Task LoginAsync_UserNotFound_ReturnsNull()
         {
             // Arrange
             var mockRepo = new Mock<IUserRepository>();
@@ -63,11 +63,11 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
             var result = await service.LoginAsync("missingUser", "12345678");
 
             // Assert
-            Assert.False(result);
+            Assert.Null(result);
         }
 
         [Fact]
-        public async Task LoginAsync_PasswordMatches_ReturnsTrue()
+        public async Task LoginAsync_PasswordMatches_ReturnsNotNull()
         {
             // Arrange
             var hashedPassword = BCrypt.Net.BCrypt.HashPassword("correctPassword");
@@ -85,7 +85,7 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
             var result = await service.LoginAsync("user1", "correctPassword");
 
             // Assert
-            Assert.True(result);
+            Assert.NotNull(result);
         }
 
         [Fact]
@@ -107,7 +107,7 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
             var result = await service.LoginAsync("user1", "wrongPassword");
 
             // Assert
-            Assert.False(result);
+            Assert.Null(result);
         }
     }
 }
