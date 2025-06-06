@@ -18,7 +18,6 @@
                     <a href="@Url.Action("Buy", "Stock", new { ticker = Model.Ticker })" class="btn btn-success">
                         Buy Shares
                     </a>
-
                     <a href="@Url.Action("Sell", "Stock", new { ticker = Model.Ticker })" class="btn btn-danger ml-3">
                         Sell Shares
                     </a>
@@ -39,7 +38,6 @@
     <script>
         async function updateLatestPrice() {
             try {
-                console.log('@Url.Action("GetLatestPrice", "Stock")?stockId=@Model.StockId');
                 const response = await fetch('@Url.Action("GetLatestPrice", "Stock")?stockId=@Model.StockId');
                 if (!response.ok) throw new Error("Failed to fetch latest price");
                 const data = await response.json();

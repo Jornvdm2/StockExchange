@@ -2,26 +2,31 @@
 using StockExchange.Business.Domain;
 using StockExchange.Business.Interfaces;
 using StockExchange.Business.Services;
-using StockExchange.Data.Interfaces;
 using StockExchange.Data.Repositories;
 using StockExchange.Presentation.Models;
 using System.Diagnostics;
 using System.Threading.Tasks;
+using StockExchange.Presentation.Models;
 
 namespace StockExchange.Presentation.Controllers
 {
     public class StockController : Controller
     {
-        private readonly IStockService _stockService;
-        private readonly IPortfolioService _portfolioService;
         private readonly IStockPriceService _stockPriceService;
-        public StockController(IStockService stockService, IPortfolioService portfolioService, IStockPriceService stockPriceService)
+        private readonly PortfolioService _portfolioService;
+        private readonly StockService _stockService;
+        public StockController(StockService stockService, PortfolioService portfolioService, IStockPriceService stockPriceService)
         {
             _stockService = stockService;
             _portfolioService = portfolioService;
             _stockPriceService = stockPriceService;
         }
 
+        [HttpGet]
+        public IActionResult Create()
+        {
+            return View(new StockDetailViewModel());
+        }
 
         [HttpPost]
         public async Task<IActionResult> Create(string symbol)
@@ -29,11 +34,22 @@ namespace StockExchange.Presentation.Controllers
             if (string.IsNullOrWhiteSpace(symbol))
             {
                 ModelState.AddModelError("", "Stock symbol is required.");
-                return View();
+                return View(new StockDetailViewModel());
             }
+
             symbol = symbol.ToUpper();
-            await _stockService.SaveStockDataAsync(symbol);
-            return View();
+
+            try
+            {
+                await _stockService.SaveStockDataAsync(symbol);
+                ViewBag.SuccessMessage = $"Stock '{symbol}' has been added successfully!";
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("", "An error occurred while adding the stock.");
+            }
+
+            return View(new StockDetailViewModel());
         }
 
         [HttpGet]

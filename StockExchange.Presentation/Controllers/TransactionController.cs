@@ -8,9 +8,9 @@ namespace StockExchange.Presentation.Controllers
     public class TransactionController : Controller
     {
         private readonly ITransactionService _transactionService;
-        private readonly IPortfolioService _portfolioService;
+        private readonly PortfolioService _portfolioService;
 
-        public TransactionController(ITransactionService transactionService, IPortfolioService portfolioService)
+        public TransactionController(ITransactionService transactionService, PortfolioService portfolioService)
         {
             _transactionService = transactionService;
             _portfolioService = portfolioService;

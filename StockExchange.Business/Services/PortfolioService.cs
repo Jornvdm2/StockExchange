@@ -1,8 +1,5 @@
 ﻿using StockExchange.Business.Domain;
 using StockExchange.Business.Interfaces;
-using StockExchange.Data.Entities;
-using StockExchange.Data.Interfaces;
-using StockExchange.Data.Repositories;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace StockExchange.Business.Domain
     {
-        public class PortfolioService: IPortfolioService
+        public class PortfolioService
         {
         private readonly IUser_StockRepository _userStockRepository;
         private readonly IStockRepository _stockRepository;
@@ -60,7 +57,7 @@ namespace StockExchange.Business.Domain
         {
             var stock = await _stockRepository.GetStockByTickerAsync(ticker);
 
-            var userStock = new User_StockEntity
+            var userStock = new UserStock
             {
                 UserId = userId,
                 StockId = stock.Id,
@@ -88,16 +85,16 @@ namespace StockExchange.Business.Domain
         }
 
 
-        public async Task SellStockAsync(int userId, string ticker, int amount)
+        public async Task SellStockAsync(int userId, string ticker, int quantity)
         {
             var stock = await _stockRepository.GetStockByTickerAsync(ticker);
             if (stock == null)
                 throw new InvalidOperationException("Invalid stock ticker.");
 
             var userStock = await _userStockRepository.GetByUserIdAndStockIdAsync(userId, stock.Id);
-            int amountToSell = Math.Min(amount, userStock.StockAmount ?? 0);
+            int amountToSell = Math.Min(quantity, userStock.StockAmount ?? 0);
 
-            var updatedStock = new User_StockEntity
+            var updatedStock = new UserStock
             {
                 UserId = userId,
                 StockId = stock.Id,

@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using StockExchange.Business.Domain;
 using StockExchange.Business.Interfaces;
-using StockExchange.Data.Interfaces;
+using StockExchange.Business.Services;
 using StockExchange.Presentation.Models;
 using System.Diagnostics;
 using System.Threading.Tasks;
@@ -10,9 +10,9 @@ namespace StockExchange.Presentation.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly IStockService _stockService;
+        private readonly StockService _stockService;
 
-        public HomeController(IStockService stockService)
+        public HomeController(StockService stockService)
         {
             _stockService = stockService;
         }

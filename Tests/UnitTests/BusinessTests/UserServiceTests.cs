@@ -3,7 +3,8 @@ using Moq;
 using Xunit;
 using StockExchange.Business.Services;
 using StockExchange.Data.Entities;
-using StockExchange.Data.Interfaces;
+using StockExchange.Business.Interfaces;
+using StockExchange.Business.Domain;
 using BCrypt;
 
 namespace StockExchange.Tests.UnitTests.BusinessTests
@@ -23,7 +24,7 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
 
             // Assert
             Assert.False(result);
-            mockRepo.Verify(r => r.AddUserAsync(It.IsAny<UserEntity>()), Times.Never);
+            mockRepo.Verify(r => r.AddUserAsync(It.IsAny<User>()), Times.Never);
         }
 
         [Fact]
@@ -33,9 +34,9 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
             var mockRepo = new Mock<IUserRepository>();
             mockRepo.Setup(r => r.ExistsAsync("newUser")).ReturnsAsync(false);
 
-            UserEntity capturedUser = null;
-            mockRepo.Setup(r => r.AddUserAsync(It.IsAny<UserEntity>()))
-                    .Callback<UserEntity>(u => capturedUser = u)
+            User capturedUser = null;
+            mockRepo.Setup(r => r.AddUserAsync(It.IsAny<User>()))
+                    .Callback<User>(u => capturedUser = u)
                     .Returns(Task.CompletedTask);
 
             var service = new UserService(mockRepo.Object);
@@ -56,7 +57,7 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
         {
             // Arrange
             var mockRepo = new Mock<IUserRepository>();
-            mockRepo.Setup(r => r.GetUserByUsernameAsync("missingUser")).ReturnsAsync((UserEntity)null);
+            mockRepo.Setup(r => r.GetUserByUsernameAsync("missingUser")).ReturnsAsync((User)null);
             var service = new UserService(mockRepo.Object);
 
             // Act
@@ -71,7 +72,7 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
         {
             // Arrange
             var hashedPassword = BCrypt.Net.BCrypt.HashPassword("correctPassword");
-            var user = new UserEntity
+            var user = new User
             {
                 Username = "user1",
                 Password = hashedPassword
@@ -93,7 +94,7 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
         {
             // Arrange
             var hashedPassword = BCrypt.Net.BCrypt.HashPassword("correctPassword");
-            var user = new UserEntity
+            var user = new User
             {
                 Username = "user1",
                 Password = hashedPassword

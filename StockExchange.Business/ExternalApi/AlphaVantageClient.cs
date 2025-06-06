@@ -2,10 +2,10 @@
 using Newtonsoft.Json.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
-
+using StockExchange.Business.Interfaces;
 namespace StockExchange.Business.ExternalApi
 {
-    public class AlphaVantageClient
+    public class AlphaVantageClient : IAlphaVantageClient
     {
         private readonly HttpClient _httpClient;
         private readonly string _apiKey;

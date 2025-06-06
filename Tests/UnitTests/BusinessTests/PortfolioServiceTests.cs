@@ -2,7 +2,6 @@
 using StockExchange.Business.Domain;
 using StockExchange.Business.Interfaces;
 using StockExchange.Data.Entities;
-using StockExchange.Data.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,10 +17,10 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
         {
             // Arrange
             var userId = 1;
-            var userStocks = new List<User_StockEntity>
+            var userStocks = new List<UserStock>
             {
-        new User_StockEntity { StockId = 101, StockAmount = 10 },
-        new User_StockEntity { StockId = 102, StockAmount = 5 }
+                  new UserStock { StockId = 101, StockAmount = 10 },
+                  new UserStock { StockId = 102, StockAmount = 5 }
             };
 
             var mockUserStockRepo = new Mock<IUser_StockRepository>();
@@ -30,8 +29,8 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
             var mockPriceService = new Mock<IStockPriceService>();
 
             mockUserStockRepo.Setup(r => r.GetByUserIdAndStatusAsync(userId, StockStatus.Owned)).ReturnsAsync(userStocks);
-            mockStockRepo.Setup(r => r.GetStockByIdAsync(101)).ReturnsAsync(new StockEntity { Id = 101, Name = "TestStock1", Ticker = "TST1" });
-            mockStockRepo.Setup(r => r.GetStockByIdAsync(102)).ReturnsAsync(new StockEntity { Id = 102, Name = "TestStock2", Ticker = "TST2" });
+            mockStockRepo.Setup(r => r.GetStockByIdAsync(101)).ReturnsAsync(new Stock { Id = 101, Name = "TestStock1", Ticker = "TST1" });
+            mockStockRepo.Setup(r => r.GetStockByIdAsync(102)).ReturnsAsync(new Stock { Id = 102, Name = "TestStock2", Ticker = "TST2" });
 
             var service = new PortfolioService(mockUserStockRepo.Object, mockStockRepo.Object, mockTransactionService.Object, mockPriceService.Object);
 
@@ -51,7 +50,7 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
             var userId = 1;
             var ticker = "TST";
             var quantity = 10;
-            var stockEntity = new StockEntity { Id = 200, Ticker = ticker };
+            var stockEntity = new Stock { Id = 200, Ticker = ticker };
 
             var mockUserStockRepo = new Mock<IUser_StockRepository>();
             var mockStockRepo = new Mock<IStockRepository>();
@@ -68,7 +67,7 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
 
             // Assert
             Assert.True(result);
-            mockUserStockRepo.Verify(r => r.UpdateStockAsync(It.IsAny<User_StockEntity>(), true), Times.Once);
+            mockUserStockRepo.Verify(r => r.UpdateStockAsync(It.IsAny<UserStock>(), true), Times.Once);
             mockTransactionService.Verify(t => t.RecordTransactionAsync(It.Is<Transaction>(tr => tr.TransactionType == "buy")), Times.Once);
         }
 
@@ -79,8 +78,8 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
             var userId = 1;
             var ticker = "TST";
             var amountToSell = 5;
-            var stock = new StockEntity { Id = 300, Ticker = ticker };
-            var userStock = new User_StockEntity { StockAmount = 10 };
+            var stock = new Stock { Id = 300, Ticker = ticker };
+            var userStock = new UserStock { StockAmount = 10 };
 
             var mockUserStockRepo = new Mock<IUser_StockRepository>();
             var mockStockRepo = new Mock<IStockRepository>();
@@ -97,7 +96,7 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
             await service.SellStockAsync(userId, ticker, amountToSell);
 
             // Assert
-            mockUserStockRepo.Verify(r => r.UpdateStockAsync(It.Is<User_StockEntity>(s => s.StockAmount == amountToSell), false), Times.Once);
+            mockUserStockRepo.Verify(r => r.UpdateStockAsync(It.Is<UserStock>(s => s.StockAmount == amountToSell), false), Times.Once);
             mockTransactionService.Verify(t => t.RecordTransactionAsync(It.Is<Transaction>(tr => tr.TransactionType == "sell")), Times.Once);
         }
 
@@ -107,8 +106,8 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
             // Arrange
             var userId = 1;
             var ticker = "TST";
-            var stock = new StockEntity { Id = 400, Ticker = ticker, Name = "Test" };
-            var userStock = new User_StockEntity { StockAmount = 7 };
+            var stock = new Stock { Id = 400, Ticker = ticker, Name = "Test" };
+            var userStock = new UserStock { StockAmount = 7 };
 
             var mockUserStockRepo = new Mock<IUser_StockRepository>();
             var mockStockRepo = new Mock<IStockRepository>();

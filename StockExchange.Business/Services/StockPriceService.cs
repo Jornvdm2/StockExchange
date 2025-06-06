@@ -1,6 +1,5 @@
 ﻿using StockExchange.Business.Domain;
 using StockExchange.Business.Interfaces;
-using StockExchange.Data.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;

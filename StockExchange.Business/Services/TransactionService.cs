@@ -1,7 +1,5 @@
 ﻿using StockExchange.Business.Domain;
 using StockExchange.Business.Interfaces;
-using StockExchange.Data.Entities;
-using StockExchange.Data.Interfaces;
 using System.Threading.Tasks;
 
 namespace StockExchange.Business.Services
@@ -17,7 +15,7 @@ namespace StockExchange.Business.Services
 
         public async Task RecordTransactionAsync(Transaction transaction)
         {
-            var entity = new TransactionEntity
+            var entity = new Transaction
             {
                 UserId = transaction.UserId,
                 StockId = transaction.StockId,

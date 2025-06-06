@@ -2,7 +2,7 @@
 using StockExchange.Business.Domain;
 using StockExchange.Business.Services;
 using StockExchange.Data.Entities;
-using StockExchange.Data.Interfaces;
+using StockExchange.Business.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,19 +13,13 @@ namespace StockExchange.Tests.Services
 {
     public class TransactionServiceTests
     {
-        private readonly Mock<ITransactionRepository> _mockTransactionRepo;
-        private readonly TransactionService _service;
-
-        public TransactionServiceTests()
-        {
-            _mockTransactionRepo = new Mock<ITransactionRepository>();
-            _service = new TransactionService(_mockTransactionRepo.Object);
-        }
-
         [Fact]
         public async Task RecordTransactionAsync_ValidTransaction_CallsRepository()
         {
             // Arrange
+            var mockRepo = new Mock<ITransactionRepository>();
+            var service = new TransactionService(mockRepo.Object);
+
             var transaction = new Transaction
             {
                 UserId = 1,
@@ -36,20 +30,20 @@ namespace StockExchange.Tests.Services
                 TransactionDate = DateTime.UtcNow
             };
 
-            _mockTransactionRepo.Setup(r => r.AddTransactionAsync(It.IsAny<TransactionEntity>()))
+            mockRepo.Setup(r => r.AddTransactionAsync(It.IsAny<Transaction>()))
                 .Returns(Task.CompletedTask);
 
             // Act
-            await _service.RecordTransactionAsync(transaction);
+            await service.RecordTransactionAsync(transaction);
 
             // Assert
-            _mockTransactionRepo.Verify(r => r.AddTransactionAsync(It.Is<TransactionEntity>(
-                e => e.UserId == transaction.UserId &&
-                     e.StockId == transaction.StockId &&
-                     e.TransactionType == transaction.TransactionType &&
-                     e.Quantity == transaction.Quantity &&
-                     e.Price == transaction.Price &&
-                     e.TransactionDate == transaction.TransactionDate
+            mockRepo.Verify(r => r.AddTransactionAsync(It.Is<Transaction>(e =>
+                e.UserId == transaction.UserId &&
+                e.StockId == transaction.StockId &&
+                e.TransactionType == transaction.TransactionType &&
+                e.Quantity == transaction.Quantity &&
+                e.Price == transaction.Price &&
+                e.TransactionDate == transaction.TransactionDate
             )), Times.Once);
         }
 
@@ -57,11 +51,14 @@ namespace StockExchange.Tests.Services
         public async Task GetTransactionsForUserStockAsync_TransactionsExist_ReturnsMappedTransactions()
         {
             // Arrange
+            var mockRepo = new Mock<ITransactionRepository>();
+            var service = new TransactionService(mockRepo.Object);
+
             int userId = 1;
             int stockId = 2;
-            var entities = new List<TransactionEntity>
+            var entities = new List<Transaction>
             {
-                new TransactionEntity
+                new Transaction
                 {
                     Id = 100,
                     UserId = userId,
@@ -73,11 +70,11 @@ namespace StockExchange.Tests.Services
                 }
             };
 
-            _mockTransactionRepo.Setup(r => r.GetTransactionsForUserStockAsync(userId, stockId))
+            mockRepo.Setup(r => r.GetTransactionsForUserStockAsync(userId, stockId))
                 .ReturnsAsync(entities);
 
             // Act
-            var result = await _service.GetTransactionsForUserStockAsync(userId, stockId);
+            var result = await service.GetTransactionsForUserStockAsync(userId, stockId);
 
             // Assert
             Assert.Single(result);
@@ -90,15 +87,19 @@ namespace StockExchange.Tests.Services
         public async Task GetTransactionsForUserStockAsync_NoTransactions_ReturnsEmptyList()
         {
             // Arrange
+            var mockRepo = new Mock<ITransactionRepository>();
+            var service = new TransactionService(mockRepo.Object);
+
             int userId = 1, stockId = 2;
-            _mockTransactionRepo.Setup(r => r.GetTransactionsForUserStockAsync(userId, stockId))
-                .ReturnsAsync(new List<TransactionEntity>());
+            mockRepo.Setup(r => r.GetTransactionsForUserStockAsync(userId, stockId))
+                .ReturnsAsync(new List<Transaction>());
 
             // Act
-            var result = await _service.GetTransactionsForUserStockAsync(userId, stockId);
+            var result = await service.GetTransactionsForUserStockAsync(userId, stockId);
 
             // Assert
             Assert.Empty(result);
         }
     }
 }
+

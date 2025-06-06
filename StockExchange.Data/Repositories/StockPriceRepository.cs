@@ -5,57 +5,68 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using MySql.Data.MySqlClient;
-using StockExchange.Data.Interfaces;
+using StockExchange.Business.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using StockExchange.Business.Domain;
 
 namespace StockExchange.Data.Repositories
 {
     public class StockPriceRepository : Database, IStockPriceRepository
     {
         public StockPriceRepository(string connectionString) : base(connectionString) { }
-        public async Task AddStockPriceAsync(StockPriceEntity price)
+        public async Task AddStockPriceAsync(StockPrice price) 
         {
+            var entity = new StockPriceEntity
+            {
+                StockId = price.StockId,
+                Timestamp = price.Timestamp,
+                Open = price.Open,
+                High = price.High,
+                Low = price.Low,
+                Close = price.Close,
+                Volume = price.Volume,
+                Interval = price.Interval
+            };
+
             using (var conn = new MySqlConnection(_connectionString))
             {
                 string query = "INSERT INTO StockPrice (Stock_Id, Timestamp, Open, High, Low, Close, Volume, `Interval`) VALUES (@StockId, @Timestamp, @Open, @High, @Low, @Close, @Volume, @Interval)";
                 MySqlCommand cmd = new MySqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@StockId", price.StockId);
-                cmd.Parameters.AddWithValue("@Timestamp", price.Timestamp);
-                cmd.Parameters.AddWithValue("@Open", price.Open);
-                cmd.Parameters.AddWithValue("@High", price.High);
-                cmd.Parameters.AddWithValue("@Low", price.Low);
-                cmd.Parameters.AddWithValue("@Close", price.Close);
-                cmd.Parameters.AddWithValue("@Volume", price.Volume);
-                cmd.Parameters.AddWithValue("@Interval", price.Interval);
+
+                cmd.Parameters.AddWithValue("@StockId", entity.StockId);
+                cmd.Parameters.AddWithValue("@Timestamp", entity.Timestamp);
+                cmd.Parameters.AddWithValue("@Open", entity.Open);
+                cmd.Parameters.AddWithValue("@High", entity.High);
+                cmd.Parameters.AddWithValue("@Low", entity.Low);
+                cmd.Parameters.AddWithValue("@Close", entity.Close);
+                cmd.Parameters.AddWithValue("@Volume", entity.Volume);
+                cmd.Parameters.AddWithValue("@Interval", entity.Interval);
 
                 await conn.OpenAsync();
                 await cmd.ExecuteNonQueryAsync();
             }
         }
 
-        public async Task<StockPriceEntity> GetLatestPriceForStockAsync(int stockId, DateTime currentTime)
+        public async Task<StockPrice> GetLatestPriceForStockAsync(int stockId, DateTime currentTime) 
         {
             using (var conn = new MySqlConnection(_connectionString))
             {
                 string query = @"
-            SELECT Id, Stock_Id, Timestamp, Open, High, Low, Close, Volume, `Interval`
-            FROM StockPrice
-            WHERE Stock_Id = @StockId
-            AND Timestamp <= @CurrentTime
-            ORDER BY Timestamp DESC
-            LIMIT 1;";
-
+    SELECT Id, Stock_Id, Timestamp, Open, High, Low, Close, Volume, `Interval`
+    FROM StockPrice
+    WHERE Stock_Id = @StockId
+    AND Timestamp <= @CurrentTime
+    ORDER BY Timestamp DESC
+    LIMIT 1;";
                 MySqlCommand cmd = new MySqlCommand(query, conn);
                 cmd.Parameters.AddWithValue("@StockId", stockId);
                 cmd.Parameters.AddWithValue("@CurrentTime", currentTime);
-
                 await conn.OpenAsync();
-
                 using (var reader = (MySqlDataReader)await cmd.ExecuteReaderAsync())
                 {
                     if (await reader.ReadAsync())
                     {
-                        return new StockPriceEntity
+                        var entity = new StockPriceEntity
                         {
                             Id = Convert.ToInt32(reader["Id"]),
                             StockId = Convert.ToInt32(reader["Stock_Id"]),
@@ -67,10 +78,22 @@ namespace StockExchange.Data.Repositories
                             Volume = Convert.ToInt64(reader["Volume"]),
                             Interval = reader["Interval"].ToString()
                         };
+
+                        return new StockPrice
+                        {
+                            Id = entity.Id,
+                            StockId = entity.StockId,
+                            Timestamp = entity.Timestamp,
+                            Open = entity.Open,
+                            High = entity.High,
+                            Low = entity.Low,
+                            Close = entity.Close,
+                            Volume = entity.Volume,
+                            Interval = entity.Interval
+                        };
                     }
                 }
             }
-
             return null;
         }
 

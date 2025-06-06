@@ -1,8 +1,6 @@
 ﻿using StockExchange.Business.Domain;
 using StockExchange.Business.ExternalApi;
 using StockExchange.Business.Interfaces;
-using StockExchange.Data.Entities;
-using StockExchange.Data.Interfaces;
 using System;
 using System.Globalization;
 using System.Linq;
@@ -10,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace StockExchange.Business.Services
 {
-    public class StockService : IStockService
+    public class StockService
     {
         private readonly IAlphaVantageClient _alphaVantageClient;
         private readonly IStockRepository _stockRepository;
@@ -32,7 +30,7 @@ namespace StockExchange.Business.Services
             if (stock == null)
             {
                 var companyName = await _alphaVantageClient.GetCompanyNameAsync(symbol);
-                stock = new StockEntity
+                stock = new Stock
                 {
                     Ticker = symbol,
                     Name = companyName
@@ -73,7 +71,7 @@ namespace StockExchange.Business.Services
                 if (!DateTime.TryParse(entry.Key, out var date))
                     continue;
 
-                var priceEntity = new StockPriceEntity
+                var priceEntity = new StockPrice
                 {
                     StockId = stockId,
                     Timestamp = date,
@@ -88,6 +86,7 @@ namespace StockExchange.Business.Services
                 await _stockPriceRepository.AddStockPriceAsync(priceEntity);
             }
         }
+
         public async Task<IEnumerable<Stock>> SearchStocksAsync(string query)
         {
             var stockEntities = await _stockRepository.SearchStocksAsync(query);

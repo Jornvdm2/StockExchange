@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace StockExchange.Business.Services
 {
-    internal class WatchlistService
+    public class WatchlistService
     {
     }
 }

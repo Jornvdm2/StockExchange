@@ -1,11 +1,9 @@
 ﻿using StockExchange.Business.Interfaces;
-using StockExchange.Data.Entities;
-using StockExchange.Data.Interfaces;
 using System.Threading.Tasks;
-
+using StockExchange.Business.Domain;
 namespace StockExchange.Business.Services
 {
-    public class UserService : IUserService
+    public class UserService
     {
         private readonly IUserRepository _userRepository;
 
@@ -20,7 +18,7 @@ namespace StockExchange.Business.Services
                 return false;
 
             var hashedPassword = BCrypt.Net.BCrypt.HashPassword(password);
-            var user = new UserEntity
+            var user = new User
             {
                 Username = username,
                 Email = email,
@@ -31,7 +29,7 @@ namespace StockExchange.Business.Services
             return true;
         }
 
-        public async Task<UserEntity?> LoginAsync(string username, string password)
+        public async Task<User?> LoginAsync(string username, string password)
         {
             var user = await _userRepository.GetUserByUsernameAsync(username);
 

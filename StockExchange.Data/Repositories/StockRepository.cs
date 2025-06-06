@@ -2,10 +2,13 @@
 using System.Threading.Tasks;
 using MySql.Data.MySqlClient;
 using StockExchange.Data.Entities;
-using StockExchange.Data.Interfaces;
+using StockExchange.Business.Domain;
 using StockExchange.Data;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
+using StockExchange.Business.Interfaces;
+using StockExchange.Business.Domain;
+using StockExchange.Data.Entities;
 
 
 namespace StockExchange.Data.Repositories
@@ -15,7 +18,7 @@ namespace StockExchange.Data.Repositories
         public StockRepository(string connectionString) : base(connectionString) { }
 
 
-        public async Task<StockEntity> GetStockByTickerAsync(string ticker)
+        public async Task<Stock> GetStockByTickerAsync(string ticker)
         {
             using (var conn = new MySqlConnection(_connectionString))
             {
@@ -28,11 +31,18 @@ namespace StockExchange.Data.Repositories
                 {
                     if (await reader.ReadAsync())
                     {
-                        return new StockEntity
+                        var entity = new StockEntity
                         {
                             Id = Convert.ToInt32(reader["Id"]),
                             Name = reader["Name"].ToString(),
                             Ticker = reader["Ticker"].ToString()
+                        };
+
+                        return new Stock
+                        {
+                            Id = entity.Id,
+                            Name = entity.Name,
+                            Ticker = entity.Ticker
                         };
                     }
                 }
@@ -41,7 +51,7 @@ namespace StockExchange.Data.Repositories
             return null;
         }
 
-        public async Task<StockEntity> GetStockByIdAsync(int id)
+        public async Task<Stock> GetStockByIdAsync(int id)
         {
             using (var conn = new MySqlConnection(_connectionString))
             {
@@ -54,11 +64,18 @@ namespace StockExchange.Data.Repositories
                 {
                     if (await reader.ReadAsync())
                     {
-                        return new StockEntity
+                        var entity = new StockEntity
                         {
                             Id = Convert.ToInt32(reader["Id"]),
                             Name = reader["Name"].ToString(),
                             Ticker = reader["Ticker"].ToString()
+                        };
+
+                        return new Stock
+                        {
+                            Id = entity.Id,
+                            Name = entity.Name,
+                            Ticker = entity.Ticker
                         };
                     }
                 }
@@ -67,41 +84,19 @@ namespace StockExchange.Data.Repositories
             return null;
         }
 
-        public async Task<List<StockEntity>> GetAllStocksAsync()
+        public async Task AddStockAsync(Stock stock)
         {
-            var stocks = new List<StockEntity>();
-
-            using (var conn = new MySqlConnection(_connectionString))
+            var entity = new StockEntity
             {
-                string query = "SELECT Id, Name, Ticker FROM Stock";
-                MySqlCommand cmd = new MySqlCommand(query, conn);
-
-                await conn.OpenAsync();
-                using (var reader = (MySqlDataReader)await cmd.ExecuteReaderAsync())
-                {
-                    while (await reader.ReadAsync())
-                    {
-                        stocks.Add(new StockEntity
-                        {
-                            Id = Convert.ToInt32(reader["Id"]),
-                            Name = reader["Name"].ToString(),
-                            Ticker = reader["Ticker"].ToString()
-                        });
-                    }
-                }
-            }
-
-            return stocks;
-        }
-
-        public async Task AddStockAsync(StockEntity stock)
-        {
+                Name = stock.Name,
+                Ticker = stock.Ticker
+            };
             using (var conn = new MySqlConnection(_connectionString))
             {
                 string query = "INSERT INTO Stock (Name, Ticker) VALUES (@Name, @Ticker); SELECT LAST_INSERT_ID();";
                 MySqlCommand cmd = new MySqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@Name", stock.Name);
-                cmd.Parameters.AddWithValue("@Ticker", stock.Ticker);
+                cmd.Parameters.AddWithValue("@Name", entity.Name);
+                cmd.Parameters.AddWithValue("@Ticker", entity.Ticker);
 
                 await conn.OpenAsync();
                 var result = await cmd.ExecuteScalarAsync();
@@ -109,9 +104,9 @@ namespace StockExchange.Data.Repositories
             }
         }
 
-        public async Task<IEnumerable<StockEntity>> SearchStocksAsync(string query)
+        public async Task<IEnumerable<Stock>> SearchStocksAsync(string query)
         {
-            var stocks = new List<StockEntity>();
+            var stocks = new List<Stock>();
 
             using (var conn = new MySqlConnection(_connectionString))
             {
@@ -129,11 +124,18 @@ namespace StockExchange.Data.Repositories
                     {
                         while (await reader.ReadAsync())
                         {
-                            stocks.Add(new StockEntity
+                            var entity = new StockEntity
                             {
                                 Id = reader.GetInt32("Id"),
                                 Name = reader.GetString("Name"),
                                 Ticker = reader.GetString("Ticker")
+                            };
+
+                            stocks.Add(new Stock
+                            {
+                                Id = entity.Id,
+                                Name = entity.Name,
+                                Ticker = entity.Ticker
                             });
                         }
                     }

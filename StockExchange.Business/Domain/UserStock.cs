@@ -1,0 +1,21 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace StockExchange.Business.Domain
+{
+    public enum StockStatus
+    {
+        Owned,
+        Watched
+    }
+    public class UserStock
+    {
+        public int UserId { get; set; }
+        public int StockId { get; set; }
+        public StockStatus StockStatus { get; set; }
+        public int? StockAmount { get; set; }
+    }
+}

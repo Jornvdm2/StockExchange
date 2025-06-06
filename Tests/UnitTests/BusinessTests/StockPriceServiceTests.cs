@@ -1,7 +1,7 @@
 ﻿using Moq;
 using StockExchange.Business.Services;
 using StockExchange.Data.Entities;
-using StockExchange.Data.Interfaces;
+using StockExchange.Business.Interfaces;
 using StockExchange.Business.Domain;
 using System;
 using System.Threading.Tasks;
@@ -18,7 +18,7 @@ namespace StockExchange.Tests.Services
             int stockId = 1;
             var now = DateTime.Now;
 
-            var stockPriceEntity = new StockPriceEntity
+            var stockPriceEntity = new StockPrice
             {
                 Id = 10,
                 StockId = stockId,
@@ -55,7 +55,7 @@ namespace StockExchange.Tests.Services
 
             var mockRepo = new Mock<IStockPriceRepository>();
             mockRepo.Setup(r => r.GetLatestPriceForStockAsync(stockId, It.IsAny<DateTime>()))
-                    .ReturnsAsync((StockPriceEntity)null);
+                    .ReturnsAsync((StockPrice)null);
 
             var service = new StockPriceService(mockRepo.Object);
 

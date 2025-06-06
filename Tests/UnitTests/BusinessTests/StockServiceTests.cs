@@ -4,7 +4,6 @@ using StockExchange.Business.ExternalApi;
 using StockExchange.Business.Interfaces;
 using StockExchange.Business.Services;
 using StockExchange.Data.Entities;
-using StockExchange.Data.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,50 +14,51 @@ namespace StockExchange.Tests.Services
 {
     public class StockServiceTests
     {
-        private readonly Mock<IAlphaVantageClient> _mockAlphaClient;
-        private readonly Mock<IStockRepository> _mockStockRepo;
-        private readonly Mock<IStockPriceRepository> _mockPriceRepo;
-        private readonly StockService _service;
-
-        public StockServiceTests()
-        {
-            _mockAlphaClient = new Mock<IAlphaVantageClient>();
-            _mockStockRepo = new Mock<IStockRepository>();
-            _mockPriceRepo = new Mock<IStockPriceRepository>();
-
-            _service = new StockService(
-                _mockAlphaClient.Object,
-                _mockStockRepo.Object,
-                _mockPriceRepo.Object
-            );
-        }
-
         [Fact]
         public async Task SaveStockDataAsync_StockDoesNotExist_AddsStock()
         {
             // Arrange
-            string ticker = "AAPL";
-            var stockEntity = new StockEntity { Id = 1, Ticker = ticker, Name = "Apple Inc." };
+            var mockAlphaClient = new Mock<IAlphaVantageClient>();
+            var mockStockRepo = new Mock<IStockRepository>();
+            var mockPriceRepo = new Mock<IStockPriceRepository>();
 
-            _mockStockRepo.Setup(r => r.GetStockByTickerAsync(ticker))
-                          .ReturnsAsync((StockEntity)null);
-            _mockAlphaClient.Setup(c => c.GetCompanyNameAsync(ticker))
-                            .ReturnsAsync("Apple Inc.");
-            _mockStockRepo.Setup(r => r.AddStockAsync(It.IsAny<StockEntity>()))
-                          .Returns(Task.CompletedTask);
+            var service = new StockService(
+                mockAlphaClient.Object,
+                mockStockRepo.Object,
+                mockPriceRepo.Object);
+
+            string ticker = "AAPL";
+
+            mockStockRepo.Setup(r => r.GetStockByTickerAsync(ticker))
+                         .ReturnsAsync((Stock)null);
+
+            mockAlphaClient.Setup(c => c.GetCompanyNameAsync(ticker))
+                           .ReturnsAsync("Apple Inc.");
+
+            mockStockRepo.Setup(r => r.AddStockAsync(It.IsAny<Stock>()))
+                         .Returns(Task.CompletedTask);
 
             // Act
-            await _service.SaveStockDataAsync(ticker);
+            await service.SaveStockDataAsync(ticker);
 
             // Assert
-            _mockStockRepo.Verify(r => r.AddStockAsync(It.IsAny<StockEntity>()), Times.Once);
+            mockStockRepo.Verify(r => r.AddStockAsync(It.IsAny<Stock>()), Times.Once);
         }
 
         [Fact]
         public async Task SaveTimeSeriesAsync_DailyInterval_SavesPrices()
         {
             // Arrange
-            var symbol = "AAPL";
+            var mockAlphaClient = new Mock<IAlphaVantageClient>();
+            var mockStockRepo = new Mock<IStockRepository>();
+            var mockPriceRepo = new Mock<IStockPriceRepository>();
+
+            var service = new StockService(
+                mockAlphaClient.Object,
+                mockStockRepo.Object,
+                mockPriceRepo.Object);
+
+            string symbol = "AAPL";
             int stockId = 1;
             var timeSeries = new Dictionary<string, StockPriceData>
             {
@@ -72,49 +72,67 @@ namespace StockExchange.Tests.Services
                 }
             };
 
-            _mockAlphaClient.Setup(c => c.GetDailyStockDataAsync(symbol))
-                               .ReturnsAsync(new ApiResponse { TimeSeriesDaily = timeSeries });
+            mockAlphaClient.Setup(c => c.GetDailyStockDataAsync(symbol))
+                           .ReturnsAsync(new ApiResponse { TimeSeriesDaily = timeSeries });
 
-            _mockPriceRepo.Setup(r => r.AddStockPriceAsync(It.IsAny<StockPriceEntity>()))
-                          .Returns(Task.CompletedTask);
+            mockPriceRepo.Setup(r => r.AddStockPriceAsync(It.IsAny<StockPrice>()))
+                         .Returns(Task.CompletedTask);
 
             // Act
-            await _service.SaveTimeSeriesAsync(symbol, stockId, "daily");
+            await service.SaveTimeSeriesAsync(symbol, stockId, "daily");
 
             // Assert
-            _mockPriceRepo.Verify(r => r.AddStockPriceAsync(It.IsAny<StockPriceEntity>()), Times.Once);
+            mockPriceRepo.Verify(r => r.AddStockPriceAsync(It.IsAny<StockPrice>()), Times.Once);
         }
 
         [Fact]
         public async Task SaveTimeSeriesAsync_InvalidInterval_DoesNotThrow()
         {
             // Arrange
+            var mockAlphaClient = new Mock<IAlphaVantageClient>();
+            var mockStockRepo = new Mock<IStockRepository>();
+            var mockPriceRepo = new Mock<IStockPriceRepository>();
+
+            var service = new StockService(
+                mockAlphaClient.Object,
+                mockStockRepo.Object,
+                mockPriceRepo.Object);
+
             string symbol = "AAPL";
             int stockId = 1;
 
             // Act
             var exception = await Record.ExceptionAsync(() =>
-                _service.SaveTimeSeriesAsync(symbol, stockId, "invalidInterval"));
+                service.SaveTimeSeriesAsync(symbol, stockId, "invalidInterval"));
 
             // Assert
-            Assert.Null(exception); // should not throw
+            Assert.Null(exception);
         }
 
         [Fact]
         public async Task SearchStocksAsync_ReturnsMappedStocks()
         {
             // Arrange
+            var mockAlphaClient = new Mock<IAlphaVantageClient>();
+            var mockStockRepo = new Mock<IStockRepository>();
+            var mockPriceRepo = new Mock<IStockPriceRepository>();
+
+            var service = new StockService(
+                mockAlphaClient.Object,
+                mockStockRepo.Object,
+                mockPriceRepo.Object);
+
             var query = "Apple";
-            var entities = new List<StockEntity>
+            var entities = new List<Stock>
             {
-                new StockEntity { Id = 1, Ticker = "AAPL", Name = "Apple Inc." }
+                new Stock { Id = 1, Ticker = "AAPL", Name = "Apple Inc." }
             };
 
-            _mockStockRepo.Setup(r => r.SearchStocksAsync(query))
-                          .ReturnsAsync(entities);
+            mockStockRepo.Setup(r => r.SearchStocksAsync(query))
+                         .ReturnsAsync(entities);
 
             // Act
-            var result = await _service.SearchStocksAsync(query);
+            var result = await service.SearchStocksAsync(query);
 
             // Assert
             var stock = result.First();
@@ -126,14 +144,23 @@ namespace StockExchange.Tests.Services
         public async Task GetStockByTickerAsync_ExistingTicker_ReturnsStock()
         {
             // Arrange
-            string ticker = "AAPL";
-            var entity = new StockEntity { Id = 1, Ticker = ticker, Name = "Apple Inc." };
+            var mockAlphaClient = new Mock<IAlphaVantageClient>();
+            var mockStockRepo = new Mock<IStockRepository>();
+            var mockPriceRepo = new Mock<IStockPriceRepository>();
 
-            _mockStockRepo.Setup(r => r.GetStockByTickerAsync(ticker))
-                          .ReturnsAsync(entity);
+            var service = new StockService(
+                mockAlphaClient.Object,
+                mockStockRepo.Object,
+                mockPriceRepo.Object);
+
+            string ticker = "AAPL";
+            var entity = new Stock { Id = 1, Ticker = ticker, Name = "Apple Inc." };
+
+            mockStockRepo.Setup(r => r.GetStockByTickerAsync(ticker))
+                         .ReturnsAsync(entity);
 
             // Act
-            var result = await _service.GetStockByTickerAsync(ticker);
+            var result = await service.GetStockByTickerAsync(ticker);
 
             // Assert
             Assert.NotNull(result);
@@ -145,15 +172,26 @@ namespace StockExchange.Tests.Services
         public async Task GetStockByTickerAsync_UnknownTicker_ReturnsNull()
         {
             // Arrange
+            var mockAlphaClient = new Mock<IAlphaVantageClient>();
+            var mockStockRepo = new Mock<IStockRepository>();
+            var mockPriceRepo = new Mock<IStockPriceRepository>();
+
+            var service = new StockService(
+                mockAlphaClient.Object,
+                mockStockRepo.Object,
+                mockPriceRepo.Object);
+
             string ticker = "XXXX";
-            _mockStockRepo.Setup(r => r.GetStockByTickerAsync(ticker))
-                          .ReturnsAsync((StockEntity)null);
+
+            mockStockRepo.Setup(r => r.GetStockByTickerAsync(ticker))
+                         .ReturnsAsync((Stock)null);
 
             // Act
-            var result = await _service.GetStockByTickerAsync(ticker);
+            var result = await service.GetStockByTickerAsync(ticker);
 
             // Assert
             Assert.Null(result);
         }
     }
 }
+

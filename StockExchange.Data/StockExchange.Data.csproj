@@ -12,4 +12,8 @@
     <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="8.0.3" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\StockExchange.Business\StockExchange.Business.csproj" />
+  </ItemGroup>
+
 </Project>

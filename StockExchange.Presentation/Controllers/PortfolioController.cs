@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using StockExchange.Business.Domain;
-using StockExchange.Data.Interfaces;
+using StockExchange.Business.Services;
 using System.Threading.Tasks;
 using StockExchange.Business.Interfaces;
 
@@ -8,9 +8,9 @@ namespace StockExchange.Presentation.Controllers
 {
     public class PortfolioController : Controller
     {
-        private readonly IPortfolioService _portfolioService;
+        private readonly PortfolioService _portfolioService;
 
-        public PortfolioController(IPortfolioService portfolioService)
+        public PortfolioController(PortfolioService portfolioService)
         {
             _portfolioService = portfolioService;
         }
