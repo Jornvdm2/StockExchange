@@ -22,10 +22,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="UnitTests\PresentationTests\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\StockExchange.Business\StockExchange.Business.csproj" />
     <ProjectReference Include="..\StockExchange.Data\StockExchange.Data.csproj" />
     <ProjectReference Include="..\StockExchange.Presentation\StockExchange.Presentation.csproj" />
