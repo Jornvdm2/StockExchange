@@ -13,7 +13,21 @@
     <div class="card-body">
         @if (Model.Ticker != null)
         {
-            <div class="row">
+            <div class="card mt-4">
+                <div class="card-body">
+                    <canvas id="stockChart" height="100"></canvas>
+                </div>
+                <div class="card-header">
+                    <h5>Stock Price Chart</h5>
+                    <div class="btn-group" role="group">
+                        <button class="btn btn-outline-primary" onclick="loadChartData('1d')">1D</button>
+                        <button class="btn btn-outline-primary" onclick="loadChartData('1w')">1W</button>
+                        <button class="btn btn-outline-primary" onclick="loadChartData('1m')">1M</button>
+                        <button class="btn btn-outline-primary" onclick="loadChartData('1y')">1Y</button>
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-4">
                 <div class="col-md-6">
                     <a href="@Url.Action("Buy", "Stock", new { ticker = Model.Ticker })" class="btn btn-success">
                         Buy Shares
@@ -35,6 +49,7 @@
 </div>
 
 @section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         async function updateLatestPrice() {
             try {
@@ -48,7 +63,97 @@
                 console.error("Error updating price:", err);
             }
         }
+
+        let chart;
+
+        async function loadChartData(range) {
+            try {
+                const response = await fetch(`@Url.Action("GetHistoricalPrices", "Stock")?stockId=@Model.StockId&range=${range}`);
+                if (!response.ok) throw new Error("Failed to fetch chart data");
+
+                const data = await response.json();
+                const labels = data.map(d => new Date(d.time).toLocaleString());
+                const prices = data.map(d => d.close);
+
+                const ctx = document.getElementById('stockChart').getContext('2d');
+                if (chart) chart.destroy();
+
+                chart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Close Price',
+                            data: prices,
+                            borderColor: 'rgba(75, 192, 192, 1)',
+                            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                            fill: true,
+                            tension: 0.1,
+                            pointBackgroundColor: 'rgba(0,0,0,0)',
+                            pointBorderColor: 'rgba(0,0,0,0)',
+                            showLine: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        elements: {
+                            point: {
+                                radius: 0,
+                                hoverRadius: 0,
+                                borderWidth: 0,
+                                hoverBorderWidth: 0,
+                                backgroundColor: 'rgba(0,0,0,0)',
+                                borderColor: 'rgba(0,0,0,0)'
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: true
+                            },
+                            tooltip: {
+                                enabled: true,
+                                intersect: false,
+                                mode: 'index',
+                                filter: function (tooltipItem) {
+                                    return true; 
+                                }
+                            }
+                        },
+                        interaction: {
+                            intersect: false,
+                            mode: 'index'
+                        },
+                        hover: {
+                            intersect: false,
+                            mode: 'index'
+                        },
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Time'
+                                }
+                            },
+                            y: {
+                                title: {
+                                    display: true,
+                                    text: 'Price ($)'
+                                }
+                            }
+                        },
+                        tooltips: {
+                            intersect: false,
+                            mode: 'index'
+                        }
+                    }
+                });
+            } catch (err) {
+                console.error("Chart load error:", err);
+            }
+        }
+
         updateLatestPrice();
-        setInterval(updateLatestPrice, 10000);
+        setInterval(updateLatestPrice, 10000); 
+        loadChartData('1d');
     </script>
 }

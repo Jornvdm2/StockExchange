@@ -10,5 +10,6 @@ namespace StockExchange.Business.Interfaces
     public interface IStockPriceService
     {
         Task<StockPrice> GetLatestPriceAsync(int stockId);
+        Task<List<StockPrice>> GetHistoricalPricesAsync(int stockId, string range);
     }
 }

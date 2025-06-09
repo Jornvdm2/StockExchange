@@ -38,5 +38,11 @@ namespace StockExchange.Business.Services
                 Interval = entity.Interval
             };
         }
+
+        public async Task<List<StockPrice>> GetHistoricalPricesAsync(int stockId, string range)
+        {
+            var prices = await _stockPriceRepository.GetStockPriceDataForRangeAsync(stockId, range);
+            return prices;
+        }
     }
 }

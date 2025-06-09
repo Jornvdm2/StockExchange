@@ -136,5 +136,24 @@ namespace StockExchange.Presentation.Controllers
                 timestamp = price.Timestamp.ToLocalTime().ToString("o") 
             });
         }
+
+        [HttpGet]
+        public async Task<IActionResult> GetHistoricalPrices(int stockId, string range)
+        {
+            var prices = await _stockPriceService.GetHistoricalPricesAsync(stockId, range);
+            if (prices == null || prices.Count == 0)
+            {
+                return NotFound();
+            }
+
+            var chartData = prices.Select(p => new
+            {
+                time = p.Timestamp.ToString("yyyy-MM-ddTHH:mm:ssZ"),
+                close = p.Close
+            });
+
+            return Json(chartData);
+        }
+
     }
 }

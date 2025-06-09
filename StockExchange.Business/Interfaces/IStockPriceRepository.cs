@@ -11,5 +11,6 @@ namespace StockExchange.Business.Interfaces
     {
         Task AddStockPriceAsync(StockPrice price);
         Task<StockPrice> GetLatestPriceForStockAsync(int stockId, DateTime currentTime);
+        Task<List<StockPrice>> GetStockPriceDataForRangeAsync(int stockId, string range);
     }
 }
