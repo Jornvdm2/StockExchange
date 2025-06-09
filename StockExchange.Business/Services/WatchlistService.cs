@@ -8,5 +8,6 @@ namespace StockExchange.Business.Services
 {
     public class WatchlistService
     {
+
     }
 }
