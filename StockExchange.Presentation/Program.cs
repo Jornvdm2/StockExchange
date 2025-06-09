@@ -33,7 +33,7 @@ builder.Services.AddScoped<ITransactionService, TransactionService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<StockService>();
 builder.Services.AddScoped<PortfolioService>();
-
+builder.Services.AddScoped<WatchlistService>();
 builder.Services.AddScoped<IStockRepository>(sp => new StockRepository(connectionString));
 builder.Services.AddScoped<IStockPriceRepository>(sp => new StockPriceRepository(connectionString));
 builder.Services.AddScoped<IUserRepository>(sp => new UserRepository(connectionString));

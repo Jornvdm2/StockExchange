@@ -1,1 +1,10 @@
-﻿
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<h2>Welcome</h2>
+
+<div class="card" style="width: 25rem; border: 1px solid #ccc; padding: 1rem; margin-top: 2rem;">
+    <h4>Your Watchlist</h4>
+    <a asp-controller="Watchlist" asp-action="Index" class="btn btn-primary">Go to Watchlist</a>
+</div>

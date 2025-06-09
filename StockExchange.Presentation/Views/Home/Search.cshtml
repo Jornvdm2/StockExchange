@@ -1,4 +1,4 @@
-﻿@model IEnumerable<StockExchange.Business.Domain.Stock>
+﻿@model StockExchange.Presentation.Models.SearchViewModel
 
 @{
     ViewData["Title"] = "Search Results";
@@ -6,11 +6,9 @@
 
 <h2>Search Results</h2>
 
-@if (!Model.Any())
+@if (!Model.SearchResults.Any())
 {
-    <div class="alert alert-info">
-        No stocks found.
-    </div>
+    <div class="alert alert-info">No stocks found.</div>
 }
 else
 {
@@ -19,17 +17,28 @@ else
             <tr>
                 <th>Ticker</th>
                 <th>Name</th>
+                <th>Watchlist</th>
             </tr>
         </thead>
         <tbody>
-            @foreach (var stock in Model)
+            @foreach (var stock in Model.SearchResults)
             {
-                <tr style="cursor: pointer;" onclick="location.href='@Url.Action("Detail", "Stock", new { ticker = stock.Ticker })'">
-                    <td>@stock.Ticker</td>
+                var isWatched = Model.WatchedStockIds.Contains(stock.Id);
+                <tr>
+                    <td>
+                        <a href="@Url.Action("Detail", "Stock", new { ticker = stock.Ticker })">@stock.Ticker</a>
+                    </td>
                     <td>@stock.Name</td>
+                    <td>
+                        <form asp-controller="Watchlist" asp-action="@(isWatched ? "Remove" : "Add")" method="post" style="display:inline;">
+                            <input type="hidden" name="stockId" value="@stock.Id" />
+                            <button type="submit" class="btn btn-link" title="@(isWatched ? "Remove from Watchlist" : "Add to Watchlist")">
+                                @(isWatched ? "★" : "☆")
+                            </button>
+                        </form>
+                    </td>
                 </tr>
             }
         </tbody>
     </table>
 }
-

@@ -1,0 +1,41 @@
+﻿@model StockExchange.Business.Domain.Watchlist
+
+@{
+    ViewData["Title"] = "Your Watchlist";
+}
+
+<h2>Your Watchlist</h2>
+
+@if (Model == null || !Model.Stocks.Any())
+{
+    <p>Your watchlist is empty.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Stock ID</th>
+                <th>Ticker</th>
+                <th>Name</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var stock in Model.Stocks)
+            {
+                <tr>
+                    <td>@stock.StockId</td>
+                    <td>@stock.Ticker</td>
+                    <td>@stock.StockName</td>
+                    <td>
+                        <form method="post" asp-action="Remove" asp-controller="Watchlist">
+                            <input type="hidden" name="stockId" value="@stock.StockId" />
+                            <button type="submit" class="btn btn-danger">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

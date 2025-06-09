@@ -11,28 +11,53 @@ namespace StockExchange.Presentation.Controllers
     public class HomeController : Controller
     {
         private readonly StockService _stockService;
+        private readonly WatchlistService _watchlistService;
 
-        public HomeController(StockService stockService)
+        public HomeController(StockService stockService, WatchlistService watchlistService)
         {
             _stockService = stockService;
+            _watchlistService = watchlistService;
         }
-        public IActionResult Index()
+
+        public async Task<IActionResult> Index()
         {
+            int? userId = HttpContext.Session.GetInt32("UserId");
+
+            if (userId != null)
+            {
+                var watchlist = await _watchlistService.GetWatchlistAsync(userId.Value);
+                ViewBag.WatchlistPreview = watchlist.Stocks.Take(5).ToList();
+            }
+
             return View();
         }
 
-        public IActionResult Portfolio()
-        {
-            return View();
-        }
         public async Task<IActionResult> Search(string query)
         {
+            var userId = HttpContext.Session.GetInt32("UserId");
+
             var results = string.IsNullOrWhiteSpace(query)
                 ? new List<Stock>()
-                : await _stockService.SearchStocksAsync(query);
+                : (await _stockService.SearchStocksAsync(query)).ToList(); 
 
-            return View(results);
+            var watchedIds = new HashSet<int>();
+
+            if (userId != null)
+            {
+                var watchlist = await _watchlistService.GetWatchlistAsync(userId.Value);
+                watchedIds = watchlist.Stocks.Select(s => s.StockId).ToHashSet();
+            }
+
+            var viewModel = new SearchViewModel
+            {
+                SearchResults = results,
+                WatchedStockIds = watchedIds
+            };
+
+            return View(viewModel);
         }
+
     }
 }
+
 
