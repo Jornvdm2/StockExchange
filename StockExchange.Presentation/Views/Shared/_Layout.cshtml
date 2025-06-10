@@ -1,7 +1,9 @@
 ﻿@inject IHttpContextAccessor HttpContextAccessor
 @{
     var username = HttpContextAccessor.HttpContext?.Session.GetString("Username");
+    var role = HttpContextAccessor.HttpContext?.Session.GetString("Role");
     bool isLoggedIn = !string.IsNullOrEmpty(username);
+    bool isAdmin = (role == "admin");
 }
 
 <!DOCTYPE html>
@@ -23,26 +25,23 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Portfolio" asp-action="Index">Portfolio</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Stock" asp-action="Create">Add new stock</a>
-                        </li>
-                    </ul>
 
-                    <form class="d-flex" asp-controller="Home" asp-action="Search" method="get">
-                        <input class="form-control me-2" type="search" placeholder="Search for stocks" name="query" />
-                        <button class="btn btn-outline-success" type="submit">Search</button>
-                    </form>
+                   
+                    @if (isAdmin)
+                    {
+                        <ul class="navbar-nav flex-grow-1">
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Stock" asp-action="Create">Add new stock</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Stock" asp-action="Remove">Remove stock</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="User" asp-action="Users">See users</a>
+                            </li>
+                        </ul>
 
-                    <ul class="navbar-nav ml-auto">
-                        @if (isLoggedIn)
-                        {
+                        <ul class="navbar-nav ml-auto">
                             <li class="nav-item">
                                 <span class="nav-link text-dark">Welcome, @username!</span>
                             </li>
@@ -51,14 +50,44 @@
                                     <button type="submit" class="btn btn-link nav-link text-dark">Logout</button>
                                 </form>
                             </li>
-                        }
-                        else
-                        {
+                        </ul>
+                    }
+                    else
+                    {
+                        <ul class="navbar-nav flex-grow-1">
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="User" asp-action="Login">Login</a>
+                                <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Home</a>
                             </li>
-                        }
-                    </ul>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Portfolio" asp-action="Index">Portfolio</a>
+                            </li>
+                        </ul>
+
+                        <form class="d-flex" asp-controller="Home" asp-action="Search" method="get">
+                            <input class="form-control me-2" type="search" placeholder="Search for stocks" name="query" />
+                            <button class="btn btn-outline-success" type="submit">Search</button>
+                        </form>
+
+                        <ul class="navbar-nav ml-auto">
+                            @if (isLoggedIn)
+                            {
+                                <li class="nav-item">
+                                    <span class="nav-link text-dark">Welcome, @username!</span>
+                                </li>
+                                <li class="nav-item">
+                                    <form asp-controller="User" asp-action="Logout" method="post" class="form-inline">
+                                        <button type="submit" class="btn btn-link nav-link text-dark">Logout</button>
+                                    </form>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="User" asp-action="Login">Login</a>
+                                </li>
+                            }
+                        </ul>
+                    }
                 </div>
             </div>
         </nav>

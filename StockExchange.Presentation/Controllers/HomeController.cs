@@ -22,6 +22,12 @@ namespace StockExchange.Presentation.Controllers
         public async Task<IActionResult> Index()
         {
             int? userId = HttpContext.Session.GetInt32("UserId");
+            string role = HttpContext.Session.GetString("Role");
+
+            if (userId != null && role == "admin")
+            {
+                return RedirectToAction("Users", "User");
+            }
 
             if (userId != null)
             {

@@ -68,12 +68,20 @@ namespace StockExchange.Presentation.Controllers
 
                     HttpContext.Session.SetInt32("UserId", model.UserId);
                     HttpContext.Session.SetString("Username", user.Username);
+                    HttpContext.Session.SetString("Role", user.Role);
                     return RedirectToAction("Index", "Home");
                 }
             }
 
             return View(model);
         }
-    }
 
+        [HttpPost]
+        public IActionResult Logout()
+        {
+            HttpContext.Session.Clear();
+
+            return RedirectToAction("Login", "User");
+        }
+    }
 }

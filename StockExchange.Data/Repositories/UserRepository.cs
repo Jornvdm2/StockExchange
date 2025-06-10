@@ -17,7 +17,8 @@ namespace StockExchange.Data.Repositories
         {
             using (MySqlConnection conn = new MySqlConnection(_connectionString))
             {
-                string query = "SELECT Id, Username, Email, Password FROM `User` WHERE Username = @Username";
+                string query = "SELECT Id, Username, Email, Password, Role FROM `User` WHERE Username = @Username";
+
                 MySqlCommand cmd = new MySqlCommand(query, conn);
                 cmd.Parameters.AddWithValue("@Username", username);
 
@@ -31,7 +32,8 @@ namespace StockExchange.Data.Repositories
                             Id = Convert.ToInt32(reader["Id"]),
                             Username = reader["Username"].ToString(),
                             Email = reader["Email"].ToString(),
-                            Password = reader["Password"].ToString()
+                            Password = reader["Password"].ToString(),
+                            Role = reader["Role"].ToString()
                         };
 
                         return new User
@@ -39,7 +41,8 @@ namespace StockExchange.Data.Repositories
                             Id = entity.Id,
                             Username = entity.Username,
                             Email = entity.Email,
-                            Password = entity.Password
+                            Password = entity.Password,
+                            Role = entity.Role
                         };
                     }
                 }
