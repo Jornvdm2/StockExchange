@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Threading.Tasks;
 using MySql.Data.MySqlClient; 
-using StockExchange.Data.Entities;
 using StockExchange.Business.Interfaces;
 using StockExchange.Data;
 using StockExchange.Business.Domain;
@@ -9,7 +8,7 @@ using StockExchange.Business.Domain;
 
 namespace StockExchange.Data.Repositories
 {
-    public class UserRepository : Database, IUserRepository
+    public class UserRepository : DatabaseConfig, IUserRepository
     {
         public UserRepository(string connectionString) : base(connectionString) { }
 
@@ -27,22 +26,13 @@ namespace StockExchange.Data.Repositories
                 {
                     if (await reader.ReadAsync())
                     {
-                        var entity = new UserEntity
+                        return new User
                         {
                             Id = Convert.ToInt32(reader["Id"]),
                             Username = reader["Username"].ToString(),
                             Email = reader["Email"].ToString(),
                             Password = reader["Password"].ToString(),
                             Role = reader["Role"].ToString()
-                        };
-
-                        return new User
-                        {
-                            Id = entity.Id,
-                            Username = entity.Username,
-                            Email = entity.Email,
-                            Password = entity.Password,
-                            Role = entity.Role
                         };
                     }
                 }
@@ -52,7 +42,7 @@ namespace StockExchange.Data.Repositories
 
         public async Task AddUserAsync(User user)
         {
-            var entity = new UserEntity
+            var entity = new User
             {
                 Username = user.Username,
                 Email = user.Email,
@@ -83,6 +73,30 @@ namespace StockExchange.Data.Repositories
                 object result = await cmd.ExecuteScalarAsync();
                 int count = Convert.ToInt32(result);
                 return count > 0;
+            }
+        }
+
+        public async Task<List<User>> GetAllUsersAsync()
+        {
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                string query = "SELECT Id, Username, Email FROM `User` WHERE Role = 'user'";
+                MySqlCommand cmd = new MySqlCommand(query, conn);
+                var result = new List<User>();
+                await conn.OpenAsync();
+                using (var reader = (MySqlDataReader)await cmd.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        result.Add(new User
+                        {
+                            Id = Convert.ToInt32(reader["Id"]),
+                            Username = reader["Username"].ToString(),
+                            Email = reader["Email"].ToString()
+                        });
+                    }
+                }
+                return result;
             }
         }
     }

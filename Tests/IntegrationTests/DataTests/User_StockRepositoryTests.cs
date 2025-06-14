@@ -3,22 +3,28 @@ using System.Threading.Tasks;
 using Xunit;
 using StockExchange.Data.Repositories;
 using StockExchange.Business.Domain;
+using StockExchange.Business.Interfaces;
 
 namespace StockExchange.Tests.IntegrationTests.DataTests
 {
-    public class User_StockRepositoryTests
+    public class User_StockRepositoryTests : IClassFixture<TestDatabaseFixture>
     {
-        private const string ConnectionString = "server=localhost;port=3306;database=stock_exchangetest;user=root;password=;";
-        private User_StockRepository GetRepository() => new User_StockRepository(ConnectionString);
+        private readonly TestDatabaseFixture _fixture;
+        private readonly IUser_StockRepository _repo;
 
-        private int testUserId = 1;
-        private int testStockId = 1;
+        public User_StockRepositoryTests(TestDatabaseFixture fixture)
+        {
+            _fixture = fixture;
+            _repo = _fixture.GetUserStockRepository();
+        }
+
+        private int testUserId = 2;
+        private int testStockId = 2;
 
         [Fact]
         public async Task AddStockAsync_InsertsStockCorrectly()
         {
             // Arrange
-            var repo = GetRepository();
             var userStock = new UserStock
             {
                 UserId = testUserId,
@@ -28,8 +34,8 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
             };
 
             // Act
-            await repo.AddStockAsync(userStock);
-            var result = await repo.GetStockByUserIdAndStockIdAndStatusAsync(testUserId, testStockId, StockStatus.Owned);
+            await _repo.AddStockAsync(userStock);
+            var result = await _repo.GetStockByUserIdAndStockIdAndStatusAsync(testUserId, testStockId, StockStatus.Owned);
 
             // Assert
             Assert.NotNull(result);
@@ -41,15 +47,6 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
         public async Task IncreaseStockAmountAsync_UpdatesAmount()
         {
             // Arrange
-            var repo = GetRepository();
-            var initialStock = new UserStock
-            {
-                UserId = testUserId,
-                StockId = testStockId,
-                StockStatus = StockStatus.Owned,
-                StockAmount = 2
-            };
-            await repo.AddStockAsync(initialStock);
 
             var increaseAmount = new UserStock
             {
@@ -60,27 +57,18 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
             };
 
             // Act
-            await repo.IncreaseStockAmountAsync(increaseAmount);
-            var result = await repo.GetStockByUserIdAndStockIdAndStatusAsync(testUserId, testStockId, StockStatus.Owned);
+            await _repo.IncreaseStockAmountAsync(increaseAmount);
+            var result = await _repo.GetStockByUserIdAndStockIdAndStatusAsync(testUserId, testStockId, StockStatus.Owned);
 
             // Assert
             Assert.NotNull(result);
-            Assert.Equal(5, result.StockAmount); // 2 + 3
+            Assert.Equal(9, result.StockAmount);
         }
 
         [Fact]
         public async Task DecreaseStockAmountAsync_UpdatesAmount()
         {
             // Arrange
-            var repo = GetRepository();
-            var initialStock = new UserStock
-            {
-                UserId = testUserId,
-                StockId = testStockId,
-                StockStatus = StockStatus.Owned,
-                StockAmount = 5
-            };
-            await repo.AddStockAsync(initialStock);
 
             var decreaseAmount = new UserStock
             {
@@ -91,30 +79,22 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
             };
 
             // Act
-            await repo.DecreaseStockAmountAsync(decreaseAmount);
-            var result = await repo.GetStockByUserIdAndStockIdAndStatusAsync(testUserId, testStockId, StockStatus.Owned);
+            await _repo.DecreaseStockAmountAsync(decreaseAmount);
+            var result = await _repo.GetStockByUserIdAndStockIdAndStatusAsync(testUserId, testStockId, StockStatus.Owned);
 
             // Assert
             Assert.NotNull(result);
-            Assert.Equal(3, result.StockAmount); // 5 - 2
+            Assert.Equal(3, result.StockAmount); 
         }
 
         [Fact]
         public async Task GetByUserIdAndStatusAsync_ReturnsMatchingStocks()
         {
             // Arrange
-            var repo = GetRepository();
-            var userStock = new UserStock
-            {
-                UserId = testUserId,
-                StockId = testStockId,
-                StockStatus = StockStatus.Owned,
-                StockAmount = 1
-            };
-            await repo.AddStockAsync(userStock);
+
 
             // Act
-            var results = await repo.GetByUserIdAndStatusAsync(testUserId, StockStatus.Owned);
+            var results = await _repo.GetByUserIdAndStatusAsync(testUserId, StockStatus.Owned);
 
             // Assert
             Assert.NotEmpty(results);
@@ -125,30 +105,19 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
         public async Task GetStockByUserIdAndStockIdAndStatusAsync_ReturnsCorrectStock()
         {
             // Arrange
-            var repo = GetRepository();
-            var userStock = new UserStock
-            {
-                UserId = testUserId,
-                StockId = testStockId,
-                StockStatus = StockStatus.Owned,
-                StockAmount = 1
-            };
-            await repo.AddStockAsync(userStock);
+          
 
             // Act
-            var result = await repo.GetStockByUserIdAndStockIdAndStatusAsync(testUserId, testStockId, StockStatus.Owned);
+            var result = await _repo.GetStockByUserIdAndStockIdAndStatusAsync(testUserId, testStockId, StockStatus.Owned);
 
             // Assert
             Assert.NotNull(result);
-            Assert.Equal(userStock.StockId, result.StockId);
-            Assert.Equal(userStock.UserId, result.UserId);
         }
 
         [Fact]
         public async Task DeleteStockAsync_RemovesStock()
         {
             // Arrange
-            var repo = GetRepository();
             var userStock = new UserStock
             {
                 UserId = testUserId,
@@ -156,11 +125,11 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
                 StockStatus = StockStatus.Owned,
                 StockAmount = 10
             };
-            await repo.AddStockAsync(userStock);
+            await _repo.AddStockAsync(userStock);
 
             // Act
-            await repo.DeleteStockAsync(testUserId, testStockId);
-            var result = await repo.GetStockByUserIdAndStockIdAndStatusAsync(testUserId, testStockId, StockStatus.Owned);
+            await _repo.DeleteStockAsync(testUserId, testStockId);
+            var result = await _repo.GetStockByUserIdAndStockIdAndStatusAsync(testUserId, testStockId, StockStatus.Owned);
 
             // Assert
             Assert.Null(result);

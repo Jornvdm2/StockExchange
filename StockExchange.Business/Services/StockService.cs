@@ -12,16 +12,16 @@ namespace StockExchange.Business.Services
     {
         private readonly IAlphaVantageClient _alphaVantageClient;
         private readonly IStockRepository _stockRepository;
-        private readonly IStockPriceRepository _stockPriceRepository;
+        private readonly IStockPriceService _stockPriceService;
 
         public StockService(
             IAlphaVantageClient alphaVantageClient,
             IStockRepository stockRepository,
-            IStockPriceRepository stockPriceRepository)
+            IStockPriceService stockPriceService)
         {
             _alphaVantageClient = alphaVantageClient;
             _stockRepository = stockRepository;
-            _stockPriceRepository = stockPriceRepository;
+            _stockPriceService = stockPriceService;
         }
 
         public async Task SaveStockDataAsync(string symbol)
@@ -38,80 +38,33 @@ namespace StockExchange.Business.Services
                 await _stockRepository.AddStockAsync(stock);
             }
 
-            await SaveTimeSeriesAsync(symbol, stock.Id, "daily");
-            await SaveTimeSeriesAsync(symbol, stock.Id, "weekly");
-            await SaveTimeSeriesAsync(symbol, stock.Id, "5min");
+            await _stockPriceService.SaveTimeSeriesAsync(symbol, stock.Id, "daily");
+            await _stockPriceService.SaveTimeSeriesAsync(symbol, stock.Id, "weekly");
+            await _stockPriceService.SaveTimeSeriesAsync(symbol, stock.Id, "5min");
         }
 
-        public async Task SaveTimeSeriesAsync(string symbol, int stockId, string interval)
+
+        public async Task<List<Stock>> SearchStocksAsync(string query)
         {
-            Dictionary<string, StockPriceData> timeSeries = null;
-
-            switch (interval)
-            {
-                case "daily":
-                    var daily = await _alphaVantageClient.GetDailyStockDataAsync(symbol);
-                    timeSeries = daily?.TimeSeriesDaily;
-                    break;
-                case "weekly":
-                    var weekly = await _alphaVantageClient.GetWeeklyStockDataAsync(symbol);
-                    timeSeries = weekly?.TimeSeriesWeekly;
-                    break;
-                case "5min":
-                    var intraday = await _alphaVantageClient.GetIntradayStockDataAsync(symbol);
-                    timeSeries = intraday?.TimeSeries5Min;
-                    break;
-            }
-
-            if (timeSeries == null || !timeSeries.Any())
-                return;
-
-            foreach (var entry in timeSeries)
-            {
-                if (!DateTime.TryParse(entry.Key, out var date))
-                    continue;
-
-                var priceEntity = new StockPrice
-                {
-                    StockId = stockId,
-                    Timestamp = date,
-                    Open = entry.Value.Open,
-                    High = entry.Value.High,
-                    Low = entry.Value.Low,
-                    Close = entry.Value.Close,
-                    Volume = entry.Value.Volume,
-                    Interval = interval
-                };
-
-                await _stockPriceRepository.AddStockPriceAsync(priceEntity);
-            }
-        }
-
-        public async Task<IEnumerable<Stock>> SearchStocksAsync(string query)
-        {
-            var stockEntities = await _stockRepository.SearchStocksAsync(query);
-
-            var stocks = stockEntities.Select(entity => new Stock
-            {
-                Id = entity.Id,
-                Name = entity.Name,
-                Ticker = entity.Ticker
-            });
-
+            var stocks = await _stockRepository.SearchStocksAsync(query); 
             return stocks;
         }
 
         public async Task<Stock> GetStockByTickerAsync(string ticker)
         {
-            var entity = await _stockRepository.GetStockByTickerAsync(ticker);
-            if (entity == null) return null;
+            var stock = await _stockRepository.GetStockByTickerAsync(ticker); 
+            return stock; 
+        }
 
-            return new Stock
-            {
-                Id = entity.Id,
-                Name = entity.Name,
-                Ticker = entity.Ticker
-            };
+        public async Task<List<Stock>> GetAllStocksAsync()
+        {
+            return await _stockRepository.GetAllStocksAsync();
+        }
+
+        public async Task DeleteStockAsync(int stockId)
+        {
+            await _stockPriceService.DeleteStockPricesAsync(stockId);
+            await _stockRepository.DeleteStockAsync(stockId);
         }
     }
 }

@@ -153,7 +153,9 @@ namespace StockExchange.Business.Domain
         {
             var stock = await _stockRepository.GetStockByTickerAsync(ticker);
             if (stock == null)
+            {
                 return null;
+            }
 
             int quantity = 0;
             if (userId.HasValue)

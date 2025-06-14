@@ -1,7 +1,6 @@
 ﻿using Moq;
 using StockExchange.Business.Domain;
 using StockExchange.Business.Interfaces;
-using StockExchange.Data.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -67,7 +66,7 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
 
             // Assert
             Assert.True(result);
-            mockUserStockRepo.Verify(r => r.UpdateStockAsync(It.IsAny<UserStock>(), true), Times.Once);
+            mockUserStockRepo.Verify(r => r.IncreaseStockAmountAsync(It.IsAny<UserStock>()), Times.Once);
             mockTransactionService.Verify(t => t.RecordTransactionAsync(It.Is<Transaction>(tr => tr.TransactionType == "buy")), Times.Once);
         }
 
@@ -87,7 +86,7 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
             var mockPriceService = new Mock<IStockPriceService>();
 
             mockStockRepo.Setup(r => r.GetStockByTickerAsync(ticker)).ReturnsAsync(stock);
-            mockUserStockRepo.Setup(r => r.GetByUserIdAndStockIdAsync(userId, stock.Id)).ReturnsAsync(userStock);
+            mockUserStockRepo.Setup(r => r.GetStockByUserIdAndStockIdAndStatusAsync(userId, stock.Id, StockStatus.Owned)).ReturnsAsync(userStock);
             mockPriceService.Setup(p => p.GetLatestPriceAsync(stock.Id)).ReturnsAsync(new StockPrice { Close = 50 });
 
             var service = new PortfolioService(mockUserStockRepo.Object, mockStockRepo.Object, mockTransactionService.Object, mockPriceService.Object);
@@ -96,7 +95,7 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
             await service.SellStockAsync(userId, ticker, amountToSell);
 
             // Assert
-            mockUserStockRepo.Verify(r => r.UpdateStockAsync(It.Is<UserStock>(s => s.StockAmount == amountToSell), false), Times.Once);
+            mockUserStockRepo.Verify(r => r.DecreaseStockAmountAsync(It.Is<UserStock>(s => s.StockAmount == amountToSell)), Times.Once);
             mockTransactionService.Verify(t => t.RecordTransactionAsync(It.Is<Transaction>(tr => tr.TransactionType == "sell")), Times.Once);
         }
 
@@ -115,7 +114,7 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
             var mockPriceService = new Mock<IStockPriceService>();
 
             mockStockRepo.Setup(r => r.GetStockByTickerAsync(ticker)).ReturnsAsync(stock);
-            mockUserStockRepo.Setup(r => r.GetByUserIdAndStockIdAsync(userId, stock.Id)).ReturnsAsync(userStock);
+            mockUserStockRepo.Setup(r => r.GetStockByUserIdAndStockIdAndStatusAsync(userId, stock.Id, StockStatus.Owned)).ReturnsAsync(userStock);
 
             var service = new PortfolioService(mockUserStockRepo.Object, mockStockRepo.Object, mockTransactionService.Object, mockPriceService.Object);
 

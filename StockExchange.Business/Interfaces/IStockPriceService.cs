@@ -11,5 +11,7 @@ namespace StockExchange.Business.Interfaces
     {
         Task<StockPrice> GetLatestPriceAsync(int stockId);
         Task<List<StockPrice>> GetHistoricalPricesAsync(int stockId, string range);
+        Task SaveTimeSeriesAsync(string symbol, int stockId, string interval);
+        Task DeleteStockPricesAsync(int stockId);
     }
 }

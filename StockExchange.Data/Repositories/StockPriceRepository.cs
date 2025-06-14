@@ -1,4 +1,4 @@
-﻿using StockExchange.Data.Entities;
+﻿
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,12 +11,13 @@ using StockExchange.Business.Domain;
 
 namespace StockExchange.Data.Repositories
 {
-    public class StockPriceRepository : Database, IStockPriceRepository
+    public class StockPriceRepository : DatabaseConfig, IStockPriceRepository
     {
         public StockPriceRepository(string connectionString) : base(connectionString) { }
+
         public async Task AddStockPriceAsync(StockPrice price) 
         {
-            var entity = new StockPriceEntity
+            var entity = new StockPrice
             {
                 StockId = price.StockId,
                 Timestamp = price.Timestamp,
@@ -47,6 +48,19 @@ namespace StockExchange.Data.Repositories
             }
         }
 
+        public async Task DeleteStockPricesAsync(int stockId)
+        {
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                string query = "DELETE FROM StockPrice WHERE Stock_Id = @StockId;";
+                var cmd = new MySqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@StockId", stockId);
+
+                await conn.OpenAsync();
+                await cmd.ExecuteNonQueryAsync();
+            }
+        }
+
         public async Task<StockPrice> GetLatestPriceForStockAsync(int stockId, DateTime currentTime) 
         {
             using (var conn = new MySqlConnection(_connectionString))
@@ -66,7 +80,7 @@ namespace StockExchange.Data.Repositories
                 {
                     if (await reader.ReadAsync())
                     {
-                        var entity = new StockPriceEntity
+                        return new StockPrice
                         {
                             Id = Convert.ToInt32(reader["Id"]),
                             StockId = Convert.ToInt32(reader["Stock_Id"]),
@@ -77,19 +91,6 @@ namespace StockExchange.Data.Repositories
                             Close = Convert.ToDecimal(reader["Close"]),
                             Volume = Convert.ToInt64(reader["Volume"]),
                             Interval = reader["Interval"].ToString()
-                        };
-
-                        return new StockPrice
-                        {
-                            Id = entity.Id,
-                            StockId = entity.StockId,
-                            Timestamp = entity.Timestamp,
-                            Open = entity.Open,
-                            High = entity.High,
-                            Low = entity.Low,
-                            Close = entity.Close,
-                            Volume = entity.Volume,
-                            Interval = entity.Interval
                         };
                     }
                 }
@@ -143,7 +144,7 @@ namespace StockExchange.Data.Repositories
                 {
                     while (await reader.ReadAsync())
                     {
-                        var entity = new StockPriceEntity
+                        result.Add(new StockPrice
                         {
                             Id = Convert.ToInt32(reader["Id"]),
                             StockId = Convert.ToInt32(reader["Stock_Id"]),
@@ -154,19 +155,6 @@ namespace StockExchange.Data.Repositories
                             Close = Convert.ToDecimal(reader["Close"]),
                             Volume = Convert.ToInt64(reader["Volume"]),
                             Interval = reader["Interval"].ToString()
-                        };
-
-                        result.Add(new StockPrice
-                        {
-                            Id = entity.Id,
-                            StockId = entity.StockId,
-                            Timestamp = entity.Timestamp,
-                            Open = entity.Open,
-                            High = entity.High,
-                            Low = entity.Low,
-                            Close = entity.Close,
-                            Volume = entity.Volume,
-                            Interval = entity.Interval
                         });
                     }
                 }

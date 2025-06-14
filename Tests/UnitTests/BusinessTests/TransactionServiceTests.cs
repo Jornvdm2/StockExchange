@@ -1,7 +1,6 @@
 ﻿using Moq;
 using StockExchange.Business.Domain;
 using StockExchange.Business.Services;
-using StockExchange.Data.Entities;
 using StockExchange.Business.Interfaces;
 using System;
 using System.Collections.Generic;

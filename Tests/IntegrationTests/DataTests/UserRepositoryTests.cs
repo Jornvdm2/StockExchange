@@ -3,23 +3,25 @@ using System.Threading.Tasks;
 using Xunit;
 using StockExchange.Data.Repositories;
 using StockExchange.Business.Domain;
+using StockExchange.Business.Interfaces;
 
 namespace StockExchange.Tests.IntegrationTests.DataTests
 {
-    public class UserRepositoryTests
+    public class UserRepositoryTests : IClassFixture<TestDatabaseFixture>
     {
-        private const string ConnectionString = "server=localhost;port=3306;database=stock_exchangetest;user=root;password=;";
+        private readonly TestDatabaseFixture _fixture;
+        private readonly IUserRepository _repo;
 
-        private UserRepository GetRepository()
+        public UserRepositoryTests(TestDatabaseFixture fixture)
         {
-            return new UserRepository(ConnectionString);
+            _fixture = fixture;
+            _repo = _fixture.GetUserRepository();
         }
 
         [Fact]
         public async Task AddUserAsync_WithValidUser_AddsUser()
         {
             // Arrange
-            var repo = GetRepository();
             string uniqueUsername = "testuser_" + Guid.NewGuid().ToString("N").Substring(0, 6);
             var user = new User
             {
@@ -29,8 +31,8 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
             };
 
             // Act
-            await repo.AddUserAsync(user);
-            var exists = await repo.ExistsAsync(user.Username);
+            await _repo.AddUserAsync(user);
+            var exists = await _repo.ExistsAsync(user.Username);
 
             // Assert
             Assert.True(exists);
@@ -40,7 +42,6 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
         public async Task GetUserByUsernameAsync_WithExistingUser_ReturnsUser()
         {
             // Arrange
-            var repo = GetRepository();
             string uniqueUsername = "user_" + Guid.NewGuid().ToString("N").Substring(0, 6);
             var user = new User
             {
@@ -48,10 +49,10 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
                 Email = "getuser@example.com",
                 Password = "secure123"
             };
-            await repo.AddUserAsync(user);
+            await _repo.AddUserAsync(user);
 
             // Act
-            var retrieved = await repo.GetUserByUsernameAsync(user.Username);
+            var retrieved = await _repo.GetUserByUsernameAsync(user.Username);
 
             // Assert
             Assert.NotNull(retrieved);
@@ -64,11 +65,10 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
         public async Task GetUserByUsernameAsync_WithNonExistentUser_ReturnsNull()
         {
             // Arrange
-            var repo = GetRepository();
             string fakeUsername = "nonexistent_" + Guid.NewGuid().ToString("N");
 
             // Act
-            var result = await repo.GetUserByUsernameAsync(fakeUsername);
+            var result = await _repo.GetUserByUsernameAsync(fakeUsername);
 
             // Assert
             Assert.Null(result);
@@ -78,7 +78,6 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
         public async Task ExistsAsync_WithExistingUser_ReturnsTrue()
         {
             // Arrange
-            var repo = GetRepository();
             string uniqueUsername = "existuser_" + Guid.NewGuid().ToString("N").Substring(0, 6);
             var user = new User
             {
@@ -86,10 +85,10 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
                 Email = "exists@example.com",
                 Password = "exists123"
             };
-            await repo.AddUserAsync(user);
+            await _repo.AddUserAsync(user);
 
             // Act
-            var result = await repo.ExistsAsync(user.Username);
+            var result = await _repo.ExistsAsync(user.Username);
 
             // Assert
             Assert.True(result);
@@ -99,11 +98,10 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
         public async Task ExistsAsync_WithNonExistentUser_ReturnsFalse()
         {
             // Arrange
-            var repo = GetRepository();
             string unknownUsername = "ghost_" + Guid.NewGuid().ToString("N");
 
             // Act
-            var exists = await repo.ExistsAsync(unknownUsername);
+            var exists = await _repo.ExistsAsync(unknownUsername);
 
             // Assert
             Assert.False(exists);

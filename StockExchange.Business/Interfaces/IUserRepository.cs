@@ -12,5 +12,6 @@ namespace StockExchange.Business.Interfaces
         Task<User> GetUserByUsernameAsync(string username);
         Task AddUserAsync(User user);
         Task<bool> ExistsAsync(string username);
+        Task<List<User>> GetAllUsersAsync();
     }
 }

@@ -2,7 +2,6 @@
 using Moq;
 using Xunit;
 using StockExchange.Business.Services;
-using StockExchange.Data.Entities;
 using StockExchange.Business.Interfaces;
 using StockExchange.Business.Domain;
 using BCrypt;

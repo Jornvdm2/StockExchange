@@ -12,8 +12,10 @@ namespace StockExchange.Business.Interfaces
     {
         Task<Stock> GetStockByTickerAsync(string ticker);
         Task AddStockAsync(Stock stock);
-        Task<IEnumerable<Stock>> SearchStocksAsync(string query);
+        Task<List<Stock>> SearchStocksAsync(string query);
         Task<Stock> GetStockByIdAsync(int id);
+        Task<List<Stock>> GetAllStocksAsync();
+        Task DeleteStockAsync(int stockId);
     }
 
 }

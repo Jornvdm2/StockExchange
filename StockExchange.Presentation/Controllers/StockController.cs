@@ -7,6 +7,7 @@ using StockExchange.Presentation.Models;
 using System.Diagnostics;
 using System.Threading.Tasks;
 using StockExchange.Presentation.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace StockExchange.Presentation.Controllers
 {
@@ -26,6 +27,20 @@ namespace StockExchange.Presentation.Controllers
         public IActionResult Create()
         {
             return View(new StockDetailViewModel());
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Stocks()
+        {
+            var stocks = await _stockService.GetAllStocksAsync();
+            var viewModel = stocks.Select(s => new StockDetailViewModel
+            {
+                StockId = s.Id,
+                Ticker = s.Ticker,
+                Name = s.Name
+            }).ToList();
+
+            return View(viewModel);
         }
 
         [HttpPost]
@@ -57,11 +72,15 @@ namespace StockExchange.Presentation.Controllers
         {
             int? userId = HttpContext.Session.GetInt32("UserId");
             if (!userId.HasValue)
+            {
                 return RedirectToAction("Login", "User");
+            }
 
             var stock = await _stockService.GetStockByTickerAsync(ticker);
             if (stock == null)
+            {
                 return NotFound();
+            }
 
             var portfolio = await _portfolioService.GetPortfolioAsync(userId.Value);
             var holding = portfolio.Holdings.FirstOrDefault(h => h.Ticker == ticker);
@@ -76,16 +95,21 @@ namespace StockExchange.Presentation.Controllers
             return View(model);
         }
 
+
         [HttpGet]
         public async Task<IActionResult> Sell(string ticker)
         {
             int? userId = HttpContext.Session.GetInt32("UserId");
             if (!userId.HasValue)
+            {
                 return RedirectToAction("Login", "User");
+            }
 
             var stock = await _stockService.GetStockByTickerAsync(ticker);
             if (stock == null)
+            {
                 return NotFound();
+            }
 
             var portfolio = await _portfolioService.GetPortfolioAsync(userId.Value);
             var holding = portfolio.Holdings.FirstOrDefault(h => h.Ticker == ticker);
@@ -155,5 +179,20 @@ namespace StockExchange.Presentation.Controllers
             return Json(chartData);
         }
 
+        [HttpPost]
+        public async Task<IActionResult> Delete(int id)
+        {
+            try
+            {
+                await _stockService.DeleteStockAsync(id);
+                TempData["SuccessMessage"] = "Stock and all associated prices deleted successfully!";
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"Error deleting stock: {ex.Message}";
+            }
+
+            return RedirectToAction("Stocks");
+        }
     }
 }

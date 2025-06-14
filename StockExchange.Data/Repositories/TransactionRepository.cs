@@ -1,4 +1,4 @@
-﻿using StockExchange.Data.Entities;
+﻿
 using System;
 using StockExchange.Business.Domain;
 using System.Text;
@@ -11,13 +11,13 @@ using StockExchange.Business.Interfaces;
 
 namespace StockExchange.Data.Repositories
 {
-    public class TransactionRepository : Database, ITransactionRepository
+    public class TransactionRepository : DatabaseConfig, ITransactionRepository
     {
         public TransactionRepository(string connectionString) : base(connectionString) { }
 
         public async Task AddTransactionAsync(Transaction transaction)
         {
-            var entity = new TransactionEntity
+            var entity = new Transaction
             {
                 UserId = transaction.UserId,
                 StockId = transaction.StockId,
@@ -66,7 +66,7 @@ namespace StockExchange.Data.Repositories
                 using var reader = await cmd.ExecuteReaderAsync();
                 while (await reader.ReadAsync())
                 {
-                    var entity = new TransactionEntity
+                    var transaction = new Transaction       
                     {
                         Id = reader.GetInt32("id"),
                         UserId = reader.GetInt32("user_id"),
@@ -75,16 +75,6 @@ namespace StockExchange.Data.Repositories
                         Quantity = reader.GetInt32("quantity"),
                         Price = reader.GetDecimal("price"),
                         TransactionDate = reader.GetDateTime("transactionDate")
-                    };
-                    var transaction = new Transaction       
-                    {
-                        Id = entity.Id,
-                        UserId = entity.UserId,
-                        StockId = entity.StockId,
-                        TransactionType = entity.TransactionType,
-                        Quantity = entity.Quantity,
-                        Price = entity.Price,
-                        TransactionDate = entity.TransactionDate
                     };
 
                     transactions.Add(transaction);

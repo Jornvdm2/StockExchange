@@ -1,4 +1,4 @@
-﻿using StockExchange.Data.Entities;
+﻿
 using StockExchange.Business.Interfaces;
 using MySql.Data.MySqlClient;
 using System.Collections.Generic;
@@ -8,7 +8,7 @@ using System.Data;
 
 namespace StockExchange.Data.Repositories
 {
-    public class User_StockRepository : Database, IUser_StockRepository
+    public class User_StockRepository : DatabaseConfig, IUser_StockRepository
     {
         public User_StockRepository(string connectionString) : base(connectionString) { }
 
@@ -56,7 +56,7 @@ namespace StockExchange.Data.Repositories
             UPDATE user_stock
             SET stockAmount = stockAmount - @StockAmount,
                 stockStatus = @StockStatus
-            WHERE user_id = @UserId AND stock_id = @StockId;";
+            WHERE user_id = @UserId AND stock_id = @StockId AND stockStatus = @StockStatus;";
 
                 var cmd = new MySqlCommand(query, conn);
                 cmd.Parameters.AddWithValue("@UserId", userStock.UserId);
@@ -89,20 +89,12 @@ namespace StockExchange.Data.Repositories
 
                 while (await reader.ReadAsync())
                 {
-                    var entity = new User_StockEntity
+                    var domainModel = new UserStock
                     {
                         UserId = reader.GetInt32("user_id"),
                         StockId = reader.GetInt32("stock_id"),
-                        StockStatus = reader.GetInt32("stockStatus"),
+                        StockStatus = (StockStatus)reader.GetInt32(reader.GetOrdinal("stockStatus")),
                         StockAmount = reader.IsDBNull(reader.GetOrdinal("stockAmount")) ? null : reader.GetInt32("stockAmount")
-                    };
-
-                    var domainModel = new UserStock
-                    {
-                        UserId = entity.UserId,
-                        StockId = entity.StockId,
-                        StockStatus = (StockStatus)entity.StockStatus,
-                        StockAmount = entity.StockAmount
                     };
 
                     userStocks.Add(domainModel);
@@ -145,20 +137,12 @@ namespace StockExchange.Data.Repositories
 
                 if (await reader.ReadAsync())
                 {
-                    var entity = new User_StockEntity
+                    return new UserStock
                     {
                         UserId = reader.GetInt32("user_id"),
                         StockId = reader.GetInt32("stock_id"),
-                        StockStatus = reader.GetInt32("stockStatus"),
+                        StockStatus = (StockStatus)reader.GetInt32(reader.GetOrdinal("stockStatus")),
                         StockAmount = reader.IsDBNull(reader.GetOrdinal("stockAmount")) ? null : reader.GetInt32("stockAmount")
-                    };
-
-                    return new UserStock
-                    {
-                        UserId = entity.UserId,
-                        StockId = entity.StockId,
-                        StockStatus = (StockStatus)entity.StockStatus,
-                        StockAmount = entity.StockAmount
                     };
                 }
 

@@ -83,5 +83,19 @@ namespace StockExchange.Presentation.Controllers
 
             return RedirectToAction("Login", "User");
         }
+
+        [HttpGet]
+        public async Task<IActionResult> Users()
+        {
+            var users = await _userService.GetAllUsersAsync();
+            var viewModel = users.Select(u => new UserViewModel
+            {
+                Id = u.Id,
+                Username = u.Username,
+                Email = u.Email
+            }).ToList();
+
+            return View(viewModel);
+        }
     }
 }

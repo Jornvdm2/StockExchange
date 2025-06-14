@@ -3,23 +3,26 @@ using System.Threading.Tasks;
 using Xunit;
 using StockExchange.Data.Repositories;
 using StockExchange.Business.Domain;
+using Microsoft.Extensions.Configuration;
+using StockExchange.Business.Interfaces;
 
 namespace StockExchange.Tests.IntegrationTests.DataTests
 {
-    public class StockRepositoryTests
+    public class StockRepositoryTests : IClassFixture<TestDatabaseFixture>
     {
-        private const string ConnectionString = "server=localhost;port=3306;database=stock_exchangetest;user=root;password=;";
+        private readonly TestDatabaseFixture _fixture;
+        private readonly IStockRepository _repo;
 
-        private StockRepository GetRepository()
+        public StockRepositoryTests(TestDatabaseFixture fixture)
         {
-            return new StockRepository(ConnectionString);
+            _fixture = fixture;
+            _repo = _fixture.GetStockRepository();
         }
 
         [Fact]
         public async Task AddStockAsync_WithNewStock_AddsStock()
         {
             // Arrange
-            var repo = GetRepository();
             var stock = new Stock
             {
                 Name = "Test Company " + Guid.NewGuid().ToString("N").Substring(0, 5),
@@ -27,7 +30,7 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
             };
 
             // Act
-            await repo.AddStockAsync(stock);
+            await _repo.AddStockAsync(stock);
 
             // Assert
             Assert.True(stock.Id > 0);
@@ -37,11 +40,10 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
         public async Task GetStockByTickerAsync_WithValidTicker_ReturnsStock()
         {
             // Arrange
-            var repo = GetRepository();
             var knownTicker = "TESTc211"; 
 
             // Act
-            var stock = await repo.GetStockByTickerAsync(knownTicker);
+            var stock = await _repo.GetStockByTickerAsync(knownTicker);
 
             // Assert
             Assert.NotNull(stock);
@@ -52,11 +54,10 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
         public async Task GetStockByIdAsync_WithValidId_ReturnsStock()
         {
             // Arrange
-            var repo = GetRepository();
             var knownId = 1; 
 
             // Act
-            var stock = await repo.GetStockByIdAsync(knownId);
+            var stock = await _repo.GetStockByIdAsync(knownId);
 
             // Assert
             Assert.NotNull(stock);
@@ -67,11 +68,10 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
         public async Task SearchStocksAsync_WithQuery_ReturnsResults()
         {
             // Arrange
-            var repo = GetRepository();
             var query = "T"; 
 
             // Act
-            var results = await repo.SearchStocksAsync(query);
+            var results = await _repo.SearchStocksAsync(query);
 
             // Assert
             Assert.NotEmpty(results);

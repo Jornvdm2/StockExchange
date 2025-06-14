@@ -4,23 +4,25 @@ using System.Threading.Tasks;
 using Xunit;
 using StockExchange.Data.Repositories;
 using StockExchange.Business.Domain;
+using StockExchange.Business.Interfaces;
 
 namespace StockExchange.Tests.IntegrationTests.DataTests
 {
-    public class TransactionRepositoryTests
+    public class TransactionRepositoryTests : IClassFixture<TestDatabaseFixture>
     {
-        private const string ConnectionString = "server=localhost;port=3306;database=stock_exchangetest;user=root;password=;";
+        private readonly TestDatabaseFixture _fixture;
+        private readonly ITransactionRepository _repo;
 
-        private TransactionRepository GetRepository()
+        public TransactionRepositoryTests(TestDatabaseFixture fixture)
         {
-            return new TransactionRepository(ConnectionString);
+            _fixture = fixture;
+            _repo = _fixture.GetTransactionRepository();
         }
 
         [Fact]
         public async Task AddTransactionAsync_WithValidTransaction_AddsSuccessfully()
         {
             // Arrange
-            var repo = GetRepository();
             var transaction = new Transaction
             {
                 UserId = 1,
@@ -32,10 +34,10 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
             };
 
             // Act
-            await repo.AddTransactionAsync(transaction);
+            await _repo.AddTransactionAsync(transaction);
 
             // Assert
-            var transactions = await repo.GetTransactionsForUserStockAsync(1, 1);
+            var transactions = await _repo.GetTransactionsForUserStockAsync(1, 1);
             Assert.Contains(transactions, t =>
                 t.TransactionType == transaction.TransactionType &&
                 t.Quantity == transaction.Quantity &&
@@ -47,12 +49,11 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
         public async Task GetTransactionsForUserStockAsync_WithExistingData_ReturnsTransactions()
         {
             // Arrange
-            var repo = GetRepository();
             int userId = 1;
             int stockId = 1;
 
             // Act
-            var transactions = await repo.GetTransactionsForUserStockAsync(userId, stockId);
+            var transactions = await _repo.GetTransactionsForUserStockAsync(userId, stockId);
 
             // Assert
             Assert.NotNull(transactions);
@@ -67,12 +68,11 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
         public async Task GetTransactionsForUserStockAsync_WithNoData_ReturnsEmptyList()
         {
             // Arrange
-            var repo = GetRepository();
             int fakeUserId = -999;
             int fakeStockId = -999;
 
             // Act
-            var transactions = await repo.GetTransactionsForUserStockAsync(fakeUserId, fakeStockId);
+            var transactions = await _repo.GetTransactionsForUserStockAsync(fakeUserId, fakeStockId);
 
             // Assert
             Assert.NotNull(transactions);

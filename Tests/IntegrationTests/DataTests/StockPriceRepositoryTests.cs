@@ -4,23 +4,24 @@ using Xunit;
 using StockExchange.Data.Repositories;
 using StockExchange.Business.Domain;
 using System.Collections.Generic;
-
+using StockExchange.Business.Interfaces;
 namespace StockExchange.Tests.IntegrationTests.DataTests
 {
-    public class StockPriceRepositoryTests
+    public class StockPriceRepositoryTests : IClassFixture<TestDatabaseFixture>
     {
-        private const string ConnectionString = "server=localhost;port=3306;database=stock_exchangetest;user=root;password=;";
+        private readonly TestDatabaseFixture _fixture;
+        private readonly IStockPriceRepository _repo;
 
-        private StockPriceRepository GetRepository()
+        public StockPriceRepositoryTests(TestDatabaseFixture fixture)
         {
-            return new StockPriceRepository(ConnectionString);
+            _fixture = fixture;
+            _repo = _fixture.GetStockPriceRepository();
         }
 
         [Fact]
         public async Task AddStockPriceAsync_WithNewStockPrice_AddsPrice()
         {
             // Arrange
-            var repo = GetRepository();
             var price = new StockPrice
             {
                 StockId = 1, 
@@ -34,9 +35,9 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
             };
 
             // Act
-            await repo.AddStockPriceAsync(price);
+            await _repo.AddStockPriceAsync(price);
 
-            var latest = await repo.GetLatestPriceForStockAsync(price.StockId, DateTime.UtcNow.AddMinutes(1));
+            var latest = await _repo.GetLatestPriceForStockAsync(price.StockId, DateTime.UtcNow.AddMinutes(1));
 
             // Assert 
             Assert.NotNull(latest);
@@ -48,12 +49,11 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
         public async Task GetLatestPriceForStockAsync_WithValidStockId_ReturnsPrice()
         {
             // Arrange
-            var repo = GetRepository();
             var stockId = 1; 
             var currentTime = DateTime.UtcNow.AddMinutes(1); 
 
             // Act
-            var price = await repo.GetLatestPriceForStockAsync(stockId, currentTime);
+            var price = await _repo.GetLatestPriceForStockAsync(stockId, currentTime);
 
             // Assert
             Assert.NotNull(price);
@@ -65,12 +65,11 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
         public async Task GetLatestPriceForStockAsync_WithNoPrices_ReturnsNull()
         {
             // Arrange
-            var repo = GetRepository();
             var stockId = 2;
             var currentTime = DateTime.UtcNow;
 
             // Act
-            var price = await repo.GetLatestPriceForStockAsync(stockId, currentTime);
+            var price = await _repo.GetLatestPriceForStockAsync(stockId, currentTime);
 
             // Assert
             Assert.Null(price);

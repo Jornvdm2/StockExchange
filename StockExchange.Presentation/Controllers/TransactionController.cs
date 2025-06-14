@@ -21,11 +21,15 @@ namespace StockExchange.Presentation.Controllers
         {
             int? userId = HttpContext.Session.GetInt32("UserId");
             if (userId == null || userId == 0)
+            {
                 return RedirectToAction("Login", "User");
+            }
 
             var stock = await _portfolioService.GetStockWithOwnerAsync(userId, ticker);
             if (stock == null)
+            {
                 return NotFound();
+            }
 
             var transactions = await _transactionService.GetTransactionsForUserStockAsync(userId.Value, stock.Id);
 

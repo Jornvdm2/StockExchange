@@ -15,7 +15,9 @@ namespace StockExchange.Business.Services
         public async Task<bool> RegisterUserAsync(string username, string email, string password)
         {
             if (await _userRepository.ExistsAsync(username))
+            {
                 return false;
+            }
 
             var hashedPassword = BCrypt.Net.BCrypt.HashPassword(password);
             var user = new User
@@ -39,6 +41,11 @@ namespace StockExchange.Business.Services
             }
 
             return null;
+        }
+
+        public async Task<List<User>> GetAllUsersAsync()
+        {
+            return await _userRepository.GetAllUsersAsync();
         }
     }
 }

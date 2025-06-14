@@ -6,11 +6,11 @@ using System.Threading.Tasks;
 
 namespace StockExchange.Data
 {
-    public class Database
+    public class DatabaseConfig
     {
         public readonly string _connectionString;
 
-        public Database(string connectionString)
+        public DatabaseConfig(string connectionString)
         {
             _connectionString = connectionString;
         }
