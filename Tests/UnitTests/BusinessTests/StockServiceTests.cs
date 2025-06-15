@@ -1,4 +1,5 @@
-﻿using Moq;
+﻿using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 using StockExchange.Business.Domain;
 using StockExchange.Business.ExternalApi;
 using StockExchange.Business.Interfaces;
@@ -27,7 +28,8 @@ namespace StockExchange.Tests.Services
             _service = new StockService(
                 _mockAlphaClient.Object,
                 _mockStockRepo.Object,
-                _mockPriceService.Object);
+                _mockPriceService.Object,
+                NullLogger<StockService>.Instance);
         }
 
         [Fact]

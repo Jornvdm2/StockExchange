@@ -1,4 +1,5 @@
-﻿using StockExchange.Business.Domain;
+﻿using Microsoft.Extensions.Logging.Abstractions;
+using StockExchange.Business.Domain;
 using StockExchange.Business.Interfaces;
 using StockExchange.Business.Services;
 using StockExchange.Tests.IntegrationTests;
@@ -21,7 +22,8 @@ namespace StockExchange.Tests.IntegrationTests.BusinessTests
 
             _service = new StockPriceService(
                 _fixture.GetStockPriceRepository(),
-                new LocalAlphaVantageClient()
+                new LocalAlphaVantageClient(),
+                NullLogger<StockPriceService>.Instance
             );
         }
 

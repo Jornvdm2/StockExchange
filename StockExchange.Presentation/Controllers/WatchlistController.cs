@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using StockExchange.Business.Services;
 using StockExchange.Presentation.Models;
+using System;
 using System.Threading.Tasks;
 
 namespace StockExchange.Presentation.Controllers
@@ -8,50 +10,78 @@ namespace StockExchange.Presentation.Controllers
     public class WatchlistController : Controller
     {
         private readonly WatchlistService _watchlistService;
+        private readonly ILogger<WatchlistController> _logger;
 
-        public WatchlistController(WatchlistService watchlistService)
+        public WatchlistController(WatchlistService watchlistService, ILogger<WatchlistController> logger)
         {
             _watchlistService = watchlistService;
+            _logger = logger;
         }
 
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            int? userId = HttpContext.Session.GetInt32("UserId");
-            if (userId == null || userId == 0)
+            try
             {
-                return RedirectToAction("Login", "User");
-            }
+                int? userId = HttpContext.Session.GetInt32("UserId");
 
-            var watchlist = await _watchlistService.GetWatchlistAsync(userId.Value);
-            return View(watchlist);  
+                if (userId == null || userId == 0)
+                {
+                    return RedirectToAction("Login", "User");
+                }
+
+                var watchlist = await _watchlistService.GetWatchlistAsync(userId.Value);
+                return View(watchlist);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading watchlist for user.");
+                return View("Error", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
+            }
         }
 
         [HttpPost]
         public async Task<IActionResult> Add(int stockId)
         {
-            int? userId = HttpContext.Session.GetInt32("UserId");
-            if (userId == null || userId == 0)
+            try
             {
-                return RedirectToAction("Login", "User");
-            }
+                int? userId = HttpContext.Session.GetInt32("UserId");
 
-            await _watchlistService.AddToWatchlistAsync(userId.Value, stockId);
-            return RedirectToAction("Index");
+                if (userId == null || userId == 0)
+                {
+                    return RedirectToAction("Login", "User");
+                }
+
+                await _watchlistService.AddToWatchlistAsync(userId.Value, stockId);
+                return RedirectToAction("Index");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error adding stock {StockId} to watchlist.", stockId);
+                return View("Error", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
+            }
         }
 
         [HttpPost]
         public async Task<IActionResult> Remove(int stockId)
         {
-            int? userId = HttpContext.Session.GetInt32("UserId");
-            if (userId == null || userId == 0)
+            try
             {
-                return RedirectToAction("Login", "User");
+                int? userId = HttpContext.Session.GetInt32("UserId");
+
+                if (userId == null || userId == 0)
+                {
+                    return RedirectToAction("Login", "User");
+                }
+
+                await _watchlistService.RemoveFromWatchlistAsync(userId.Value, stockId);
+                return RedirectToAction("Index");
             }
-
-            await _watchlistService.RemoveFromWatchlistAsync(userId.Value, stockId);
-            return RedirectToAction("Index");
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error removing stock {StockId} from watchlist.", stockId);
+                return View("Error", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
+            }
         }
-
     }
 }

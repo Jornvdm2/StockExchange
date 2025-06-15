@@ -1,4 +1,5 @@
-﻿using StockExchange.Business.Domain;
+﻿using Microsoft.Extensions.Logging.Abstractions;
+using StockExchange.Business.Domain;
 using StockExchange.Business.Services;
 using System;
 using System.Collections.Generic;
@@ -17,7 +18,8 @@ namespace StockExchange.Tests.IntegrationTests.BusinessTests
             _fixture = fixture;
 
             _transactionService = new TransactionService(
-                _fixture.GetTransactionRepository()
+                _fixture.GetTransactionRepository(),
+                NullLogger<TransactionService>.Instance
             );
         }
 

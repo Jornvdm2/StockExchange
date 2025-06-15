@@ -6,11 +6,7 @@
 
 <h2>Your Watchlist</h2>
 
-@if (Model == null || !Model.Stocks.Any())
-{
-    <p>Your watchlist is empty.</p>
-}
-else
+@if (Model.Stocks.Any())
 {
     <table class="table">
         <thead>
@@ -38,4 +34,17 @@ else
             }
         </tbody>
     </table>
+}
+else if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger" role="alert">
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <div>@error.ErrorMessage</div>
+        }
+    </div>
+}
+else
+{
+    <p>Your watchlist is empty.</p>
 }

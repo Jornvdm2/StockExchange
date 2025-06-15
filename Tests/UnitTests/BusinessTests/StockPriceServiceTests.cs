@@ -8,6 +8,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Xunit;
 using StockExchange.Business.ExternalApi;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace StockExchange.Tests.Services
 {
@@ -21,7 +22,7 @@ namespace StockExchange.Tests.Services
         {
             _mockRepo = new Mock<IStockPriceRepository>();
             _mockAlphaClient = new Mock<IAlphaVantageClient>();
-            _service = new StockPriceService(_mockRepo.Object, _mockAlphaClient.Object);
+            _service = new StockPriceService(_mockRepo.Object, _mockAlphaClient.Object, NullLogger<StockPriceService>.Instance);
         }
 
         [Fact]

@@ -40,7 +40,7 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
         public async Task GetStockByTickerAsync_WithValidTicker_ReturnsStock()
         {
             // Arrange
-            var knownTicker = "TESTe187"; 
+            var knownTicker = "TESTSTOCK"; 
 
             // Act
             var stock = await _repo.GetStockByTickerAsync(knownTicker);

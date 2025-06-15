@@ -1,4 +1,5 @@
-﻿using StockExchange.Business.Domain;
+﻿using Microsoft.Extensions.Logging.Abstractions;
+using StockExchange.Business.Domain;
 using StockExchange.Business.Services;
 using System;
 using System.Collections.Generic;
@@ -19,7 +20,8 @@ namespace StockExchange.Tests.IntegrationTests.BusinessTests
             _stockService = new StockService(
                 new LocalAlphaVantageClient(),
                 _fixture.GetStockRepository(),
-                _fixture.GetStockPriceService()
+                _fixture.GetStockPriceService(),
+                NullLogger<StockService>.Instance
             );
         }
 

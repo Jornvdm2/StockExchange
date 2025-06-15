@@ -1,4 +1,5 @@
-﻿using StockExchange.Business.Domain;
+﻿using Microsoft.Extensions.Logging.Abstractions;
+using StockExchange.Business.Domain;
 using StockExchange.Business.Services;
 using System;
 using System.Threading.Tasks;
@@ -16,7 +17,8 @@ namespace StockExchange.Tests.IntegrationTests.BusinessTests
             _fixture = fixture;
 
             _userService = new UserService(
-                _fixture.GetUserRepository()
+                _fixture.GetUserRepository(),
+                NullLogger<UserService>.Instance
             );
         }
 

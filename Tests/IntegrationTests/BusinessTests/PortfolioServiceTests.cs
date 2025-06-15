@@ -1,4 +1,6 @@
-﻿using StockExchange.Business.Domain;
+﻿using Microsoft.Extensions.Logging.Abstractions;
+using StockExchange.Business.Domain;
+using StockExchange.Business.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,7 +22,8 @@ namespace StockExchange.Tests.IntegrationTests.BusinessTests
                 _fixture.GetUserStockRepository(),
                 _fixture.GetStockRepository(),
                 _fixture.GetTransactionService(),
-                _fixture.GetStockPriceService()
+                _fixture.GetStockPriceService(),
+                NullLogger<PortfolioService>.Instance
             );
         }
 

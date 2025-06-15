@@ -5,6 +5,7 @@ using StockExchange.Business.Services;
 using StockExchange.Business.Interfaces;
 using StockExchange.Business.Domain;
 using BCrypt;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace StockExchange.Tests.UnitTests.BusinessTests
 {
@@ -16,7 +17,7 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
             // Arrange
             var mockRepo = new Mock<IUserRepository>();
             mockRepo.Setup(r => r.ExistsAsync("existingUser")).ReturnsAsync(true);
-            var service = new UserService(mockRepo.Object);
+            var service = new UserService(mockRepo.Object, NullLogger<UserService>.Instance);
 
             // Act
             var result = await service.RegisterUserAsync("existingUser", "email@gmail.com", "12345678");
@@ -38,7 +39,7 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
                     .Callback<User>(u => capturedUser = u)
                     .Returns(Task.CompletedTask);
 
-            var service = new UserService(mockRepo.Object);
+            var service = new UserService(mockRepo.Object, NullLogger<UserService>.Instance);
 
             // Act
             var result = await service.RegisterUserAsync("newUser", "new@gmail.com", "12345678");
@@ -57,7 +58,7 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
             // Arrange
             var mockRepo = new Mock<IUserRepository>();
             mockRepo.Setup(r => r.GetUserByUsernameAsync("missingUser")).ReturnsAsync((User)null);
-            var service = new UserService(mockRepo.Object);
+            var service = new UserService(mockRepo.Object, NullLogger<UserService>.Instance);
 
             // Act
             var result = await service.LoginAsync("missingUser", "12345678");
@@ -79,7 +80,7 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
 
             var mockRepo = new Mock<IUserRepository>();
             mockRepo.Setup(r => r.GetUserByUsernameAsync("user1")).ReturnsAsync(user);
-            var service = new UserService(mockRepo.Object);
+            var service = new UserService(mockRepo.Object, NullLogger<UserService>.Instance);
 
             // Act
             var result = await service.LoginAsync("user1", "correctPassword");
@@ -101,7 +102,7 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
 
             var mockRepo = new Mock<IUserRepository>();
             mockRepo.Setup(r => r.GetUserByUsernameAsync("user1")).ReturnsAsync(user);
-            var service = new UserService(mockRepo.Object);
+            var service = new UserService(mockRepo.Object, NullLogger<UserService>.Instance);
 
             // Act
             var result = await service.LoginAsync("user1", "wrongPassword");

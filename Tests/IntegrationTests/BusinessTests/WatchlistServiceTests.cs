@@ -3,6 +3,7 @@ using StockExchange.Tests.IntegrationTests;
 using Xunit;
 using System.Threading.Tasks;
 using System.Linq;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace StockExchange.Tests.IntegrationTests.BusinessTests
 {
@@ -17,7 +18,8 @@ namespace StockExchange.Tests.IntegrationTests.BusinessTests
 
             _watchlistService = new WatchlistService(
                 _fixture.GetUserStockRepository(),
-                _fixture.GetStockRepository()
+                _fixture.GetStockRepository(),
+                NullLogger<WatchlistService>.Instance
             );
         }
 

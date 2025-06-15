@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging.Abstractions;
 using StockExchange.Business.Interfaces;
 using StockExchange.Business.Services;
 using StockExchange.Data.Repositories;
@@ -39,14 +40,15 @@ namespace StockExchange.Tests.IntegrationTests
 
         public ITransactionService GetTransactionService()
         {
-            return new TransactionService(new TransactionRepository(_connectionString));
+            return new TransactionService(new TransactionRepository(_connectionString), NullLogger<TransactionService>.Instance);
         }
 
         public IStockPriceService GetStockPriceService()
         {
             return new StockPriceService(
                 new StockPriceRepository(_connectionString),
-                new LocalAlphaVantageClient() 
+                new LocalAlphaVantageClient(),
+                NullLogger<StockPriceService>.Instance
             );
         }
         public IStockPriceRepository GetStockPriceRepository()

@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Xunit;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace StockExchange.Tests.Services
 {
@@ -17,7 +18,7 @@ namespace StockExchange.Tests.Services
         {
             // Arrange
             var mockRepo = new Mock<ITransactionRepository>();
-            var service = new TransactionService(mockRepo.Object);
+            var service = new TransactionService(mockRepo.Object, NullLogger<TransactionService>.Instance);
 
             var transaction = new Transaction
             {
@@ -51,7 +52,7 @@ namespace StockExchange.Tests.Services
         {
             // Arrange
             var mockRepo = new Mock<ITransactionRepository>();
-            var service = new TransactionService(mockRepo.Object);
+            var service = new TransactionService(mockRepo.Object, NullLogger<TransactionService>.Instance);
 
             int userId = 1;
             int stockId = 2;
@@ -87,7 +88,7 @@ namespace StockExchange.Tests.Services
         {
             // Arrange
             var mockRepo = new Mock<ITransactionRepository>();
-            var service = new TransactionService(mockRepo.Object);
+            var service = new TransactionService(mockRepo.Object, NullLogger<TransactionService>.Instance);
 
             int userId = 1, stockId = 2;
             mockRepo.Setup(r => r.GetTransactionsForUserStockAsync(userId, stockId))
