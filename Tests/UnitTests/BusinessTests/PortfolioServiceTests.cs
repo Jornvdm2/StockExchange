@@ -58,6 +58,15 @@ namespace StockExchange.Tests.UnitTests.BusinessTests
 
             mockStockRepo.Setup(r => r.GetStockByTickerAsync(ticker)).ReturnsAsync(stockEntity);
             mockPriceService.Setup(p => p.GetLatestPriceAsync(stockEntity.Id)).ReturnsAsync(new StockPrice { Close = 100 });
+            mockUserStockRepo
+                 .Setup(r => r.GetStockByUserIdAndStockIdAndStatusAsync(userId, stockEntity.Id, StockStatus.Owned))
+                 .ReturnsAsync(new UserStock
+                      {
+                        UserId = userId,
+                        StockId = stockEntity.Id,
+                        StockStatus = StockStatus.Owned,
+                        StockAmount = 5
+                      });
 
             var service = new PortfolioService(mockUserStockRepo.Object, mockStockRepo.Object, mockTransactionService.Object, mockPriceService.Object);
 

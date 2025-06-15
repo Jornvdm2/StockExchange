@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using StockExchange.Business.Services;
+using MySql.Data.MySqlClient;
+using Microsoft.Extensions.Logging;
 
 namespace StockExchange.Presentation.Controllers
 {
@@ -11,10 +13,12 @@ namespace StockExchange.Presentation.Controllers
     public class UserController : Controller
     {
         private readonly UserService _userService;
+        private readonly ILogger<UserController> _logger;
 
-        public UserController(UserService userService)
+        public UserController(UserService userService, ILogger<UserController> logger)
         {
             _userService = userService;
+            _logger = logger;
         }
 
         [HttpGet]
@@ -34,18 +38,30 @@ namespace StockExchange.Presentation.Controllers
                     return View(model);
                 }
 
-                var result = await _userService.RegisterUserAsync(model.Username, model.Email, model.Password);
-
-                if (result)
+                try
                 {
-                    return RedirectToAction("Login");
+                    var result = await _userService.RegisterUserAsync(model.Username, model.Email, model.Password);
+                    if (result)
+                    {
+                        return RedirectToAction("Login");
+                    }
+                    else
+                    {
+                        ModelState.AddModelError("", "Username is already taken.");
+                    }
                 }
-                else
+               
+                catch (InvalidOperationException ex) 
                 {
-                    ModelState.AddModelError("", "Username is already taken.");
+                    ModelState.AddModelError("", "We're experiencing technical issues. Please try again later."); 
+                    return View(model);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Unexpected error during user registration for username: {Username}", model.Username);
+                    ModelState.AddModelError("", "An unexpected error occurred during registration. Please try again later.");
                 }
             }
-
             return View(model);
         }
 
@@ -60,42 +76,75 @@ namespace StockExchange.Presentation.Controllers
         {
             if (ModelState.IsValid)
             {
-                var user = await _userService.LoginAsync(model.Username, model.Password);
-
-                if (user != null)
+                try
                 {
-                    model.UserId = user.Id; 
-
-                    HttpContext.Session.SetInt32("UserId", model.UserId);
-                    HttpContext.Session.SetString("Username", user.Username);
-                    HttpContext.Session.SetString("Role", user.Role);
-                    return RedirectToAction("Index", "Home");
+                    var user = await _userService.LoginAsync(model.Username, model.Password);
+                    if (user != null)
+                    {
+                        model.UserId = user.Id;
+                        HttpContext.Session.SetInt32("UserId", model.UserId);
+                        HttpContext.Session.SetString("Username", user.Username);
+                        HttpContext.Session.SetString("Role", user.Role);
+                        return RedirectToAction("Index", "Home");
+                    }
+                    else
+                    {
+                        ModelState.AddModelError("", "Invalid username or password.");
+                    }
+                }
+                catch (InvalidOperationException ex)
+                {
+                    ModelState.AddModelError("", "We're experiencing technical issues. Please try again later.");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Unexpected error during login for username: {Username}", model.Username);
+                    ModelState.AddModelError("", "An unexpected error occurred during login. Please try again later.");
                 }
             }
-
             return View(model);
         }
 
         [HttpPost]
         public IActionResult Logout()
         {
-            HttpContext.Session.Clear();
-
-            return RedirectToAction("Login", "User");
+            try
+            {
+                HttpContext.Session.Clear();
+                return RedirectToAction("Login", "User");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error occurred during logout");
+                return RedirectToAction("Login", "User");
+            }
         }
 
         [HttpGet]
         public async Task<IActionResult> Users()
         {
-            var users = await _userService.GetAllUsersAsync();
-            var viewModel = users.Select(u => new UserViewModel
+            try
             {
-                Id = u.Id,
-                Username = u.Username,
-                Email = u.Email
-            }).ToList();
-
-            return View(viewModel);
+                var users = await _userService.GetAllUsersAsync();
+                var viewModel = users.Select(u => new UserViewModel
+                {
+                    Id = u.Id,
+                    Username = u.Username,
+                    Email = u.Email
+                }).ToList();
+                return View(viewModel);
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError("", "We're experiencing technical issues. Please try again later.");
+                return View(new List<UserViewModel>());
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error while retrieving users list");
+                ViewBag.ErrorMessage = "An unexpected error occurred while loading users.";
+                return View(new List<UserViewModel>());
+            }
         }
     }
 }

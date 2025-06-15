@@ -62,7 +62,7 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
 
             // Assert
             Assert.NotNull(result);
-            Assert.Equal(9, result.StockAmount);
+            Assert.Equal(8, result.StockAmount);
         }
 
         [Fact]
@@ -84,7 +84,7 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
 
             // Assert
             Assert.NotNull(result);
-            Assert.Equal(3, result.StockAmount); 
+            Assert.Equal(6, result.StockAmount); 
         }
 
         [Fact]

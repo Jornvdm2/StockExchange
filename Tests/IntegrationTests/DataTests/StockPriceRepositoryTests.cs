@@ -37,7 +37,7 @@ namespace StockExchange.Tests.IntegrationTests.DataTests
             // Act
             await _repo.AddStockPriceAsync(price);
 
-            var latest = await _repo.GetLatestPriceForStockAsync(price.StockId, DateTime.UtcNow.AddMinutes(1));
+            var latest = await _repo.GetLatestPriceForStockAsync(price.StockId, DateTime.UtcNow.AddSeconds(1));
 
             // Assert 
             Assert.NotNull(latest);

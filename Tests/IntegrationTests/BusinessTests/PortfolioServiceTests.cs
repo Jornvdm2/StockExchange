@@ -40,7 +40,7 @@ namespace StockExchange.Tests.IntegrationTests.BusinessTests
         public async Task BuyStockAsync_WithValidStock_AddsStockAndTransaction()
         {
             int userId = 1;
-            string ticker = "TESTc211"; 
+            string ticker = "TESTSTOCK"; 
             int quantity = 5;
 
             var result = await _portfolioService.BuyStockAsync(userId, ticker, quantity);
@@ -67,7 +67,7 @@ namespace StockExchange.Tests.IntegrationTests.BusinessTests
         public async Task SellStockAsync_WithValidStock_DecreasesStockAmount()
         {
             int userId = 1;
-            string ticker = "TESTc211"; 
+            string ticker = "TESTSTOCK"; 
             int quantity = 2;
 
             await _portfolioService.SellStockAsync(userId, ticker, quantity);
@@ -92,7 +92,7 @@ namespace StockExchange.Tests.IntegrationTests.BusinessTests
         public async Task GetStockWithOwnerAsync_ReturnsStockWithQuantity()
         {
             int userId = 1;
-            string ticker = "TESTc211";
+            string ticker = "TESTSTOCK";
 
             var stock = await _portfolioService.GetStockWithOwnerAsync(userId, ticker);
 
