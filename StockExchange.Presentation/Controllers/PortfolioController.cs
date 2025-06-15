@@ -32,18 +32,16 @@ namespace StockExchange.Presentation.Controllers
                 var portfolio = await _portfolioService.GetPortfolioAsync(userId.Value);
                 return View(portfolio);
             }
-            catch (MySqlException ex)
+            catch (InvalidOperationException ex)
             {
-                _logger.LogError(ex, "Database connection failed while retrieving portfolio for user: {UserId}", userId.Value);
-                ViewBag.ErrorMessage = "Unable to load your portfolio. The service is currently unavailable.";
-                return View(new Portfolio()); 
+               
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Unexpected error while retrieving portfolio for user: {UserId}", userId.Value);
+                _logger.LogError(ex, "Unexpected error while retrieving portfolio for user}");
                 ViewBag.ErrorMessage = "An unexpected error occurred while loading your portfolio.";
-                return View(new Portfolio()); 
             }
+            return View(new Portfolio());
         }
 
         [HttpPost]

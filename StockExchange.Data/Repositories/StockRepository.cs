@@ -107,17 +107,12 @@ namespace StockExchange.Data.Repositories
 
         public async Task AddStockAsync(Stock stock)
         {
-            var entity = new Stock
-            {
-                Name = stock.Name,
-                Ticker = stock.Ticker
-            };
             using (var conn = new MySqlConnection(_connectionString))
             {
                 string query = "INSERT INTO Stock (Name, Ticker) VALUES (@Name, @Ticker); SELECT LAST_INSERT_ID();";
                 MySqlCommand cmd = new MySqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@Name", entity.Name);
-                cmd.Parameters.AddWithValue("@Ticker", entity.Ticker);
+                cmd.Parameters.AddWithValue("@Name", stock.Name);
+                cmd.Parameters.AddWithValue("@Ticker", stock.Ticker);
 
                 await conn.OpenAsync();
                 var result = await cmd.ExecuteScalarAsync();

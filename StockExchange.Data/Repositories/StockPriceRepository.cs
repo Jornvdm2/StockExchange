@@ -17,31 +17,19 @@ namespace StockExchange.Data.Repositories
 
         public async Task AddStockPriceAsync(StockPrice price) 
         {
-            var entity = new StockPrice
-            {
-                StockId = price.StockId,
-                Timestamp = price.Timestamp,
-                Open = price.Open,
-                High = price.High,
-                Low = price.Low,
-                Close = price.Close,
-                Volume = price.Volume,
-                Interval = price.Interval
-            };
-
             using (var conn = new MySqlConnection(_connectionString))
             {
                 string query = "INSERT INTO StockPrice (Stock_Id, Timestamp, Open, High, Low, Close, Volume, `Interval`) VALUES (@StockId, @Timestamp, @Open, @High, @Low, @Close, @Volume, @Interval)";
                 MySqlCommand cmd = new MySqlCommand(query, conn);
 
-                cmd.Parameters.AddWithValue("@StockId", entity.StockId);
-                cmd.Parameters.AddWithValue("@Timestamp", entity.Timestamp);
-                cmd.Parameters.AddWithValue("@Open", entity.Open);
-                cmd.Parameters.AddWithValue("@High", entity.High);
-                cmd.Parameters.AddWithValue("@Low", entity.Low);
-                cmd.Parameters.AddWithValue("@Close", entity.Close);
-                cmd.Parameters.AddWithValue("@Volume", entity.Volume);
-                cmd.Parameters.AddWithValue("@Interval", entity.Interval);
+                cmd.Parameters.AddWithValue("@StockId", price.StockId);
+                cmd.Parameters.AddWithValue("@Timestamp", price.Timestamp);
+                cmd.Parameters.AddWithValue("@Open", price.Open);
+                cmd.Parameters.AddWithValue("@High", price.High);
+                cmd.Parameters.AddWithValue("@Low", price.Low);
+                cmd.Parameters.AddWithValue("@Close", price.Close);
+                cmd.Parameters.AddWithValue("@Volume", price.Volume);
+                cmd.Parameters.AddWithValue("@Interval", price.Interval);
 
                 await conn.OpenAsync();
                 await cmd.ExecuteNonQueryAsync();
