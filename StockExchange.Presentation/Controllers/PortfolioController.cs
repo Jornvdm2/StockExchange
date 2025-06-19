@@ -1,10 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using StockExchange.Business.Domain;
 using StockExchange.Business.Services;
-using System.Threading.Tasks;
-using StockExchange.Business.Interfaces;
-using MySql.Data.MySqlClient;
-using Microsoft.Extensions.Logging;
+using StockExchange.Presentation.Models;
 
 namespace StockExchange.Presentation.Controllers
 {
@@ -19,10 +16,11 @@ namespace StockExchange.Presentation.Controllers
             _logger = logger;
         }
 
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
             int? userId = HttpContext.Session.GetInt32("UserId");
-            if (userId == null || userId == 0)
+            if (!userId.HasValue || userId == 0)
             {
                 return RedirectToAction("Login", "User");
             }
@@ -32,15 +30,12 @@ namespace StockExchange.Presentation.Controllers
                 var portfolio = await _portfolioService.GetPortfolioAsync(userId.Value);
                 return View(portfolio);
             }
-            catch (InvalidOperationException ex)
-            {
-               
-            }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Unexpected error while retrieving portfolio for user}");
-                ViewBag.ErrorMessage = "An unexpected error occurred while loading your portfolio.";
+                _logger.LogError(ex, "Unexpected error while retrieving portfolio for user {UserId}", userId);
+                ModelState.AddModelError("", "An unexpected error occurred while loading your portfolio.");
             }
+
             return View(new Portfolio());
         }
 
@@ -48,7 +43,7 @@ namespace StockExchange.Presentation.Controllers
         public async Task<IActionResult> BuyStock(string ticker, int quantity)
         {
             int? userId = HttpContext.Session.GetInt32("UserId");
-            if (userId == null || userId == 0)
+            if (!userId.HasValue || userId == 0)
             {
                 return RedirectToAction("Login", "User");
             }
@@ -59,45 +54,36 @@ namespace StockExchange.Presentation.Controllers
                 if (!success)
                 {
                     ModelState.AddModelError("", "Failed to buy stock. Please check the ticker and quantity.");
-                    return View();
                 }
-                return RedirectToAction("Index", new { userId = userId.Value });
-            }
-            catch (MySqlException ex)
-            {
-                _logger.LogError(ex, "Database connection failed during stock purchase for user: {UserId}, ticker: {Ticker}, quantity: {Quantity}",
-                    userId.Value, ticker, quantity);
-                ModelState.AddModelError("", "Stock purchase service is currently unavailable. Please try again later.");
-                return View();
-            }
-            catch (ArgumentException ex)
-            {
-                _logger.LogWarning(ex, "Invalid stock purchase attempt for user: {UserId}, ticker: {Ticker}, quantity: {Quantity}",
-                    userId.Value, ticker, quantity);
-                ModelState.AddModelError("", "Invalid stock ticker or quantity. Please check your input.");
-                return View();
-            }
-            catch (InvalidOperationException ex)
-            {
-                _logger.LogWarning(ex, "Stock purchase failed for user: {UserId}, ticker: {Ticker}, quantity: {Quantity}",
-                    userId.Value, ticker, quantity);
-                ModelState.AddModelError("", "Unable to complete stock purchase. You may have insufficient funds or the stock may be unavailable.");
-                return View();
+                else
+                {
+                    return RedirectToAction("Index");
+                }
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Unexpected error during stock purchase for user: {UserId}, ticker: {Ticker}, quantity: {Quantity}",
-                    userId.Value, ticker, quantity);
-                ModelState.AddModelError("", "An unexpected error occurred during stock purchase. Please try again later.");
-                return View();
+                _logger.LogError(ex, "Unexpected error during BuyStock for user {UserId}, ticker {Ticker}, qty {Quantity}", userId, ticker, quantity);
+                ModelState.AddModelError("", "An unexpected error occurred during the stock purchase.");
             }
+
+            var portfolio = await _portfolioService.GetPortfolioAsync(userId.Value);
+            var holding = portfolio.Holdings.FirstOrDefault(h => h.Ticker == ticker);
+
+            var model = new StockDetailViewModel
+            {
+                Ticker = ticker,
+                QuantityOwned = holding?.Quantity ?? 0
+            };
+
+            return View("Buy", model);
         }
+
 
         [HttpPost]
         public async Task<IActionResult> SellStock(string ticker, int quantity)
         {
             int? userId = HttpContext.Session.GetInt32("UserId");
-            if (userId == null || userId == 0)
+            if (!userId.HasValue || userId == 0)
             {
                 return RedirectToAction("Login", "User");
             }
@@ -105,36 +91,30 @@ namespace StockExchange.Presentation.Controllers
             try
             {
                 await _portfolioService.SellStockAsync(userId.Value, ticker, quantity);
-                return RedirectToAction("Index", "Portfolio");
-            }
-            catch (MySqlException ex)
-            {
-                _logger.LogError(ex, "Database connection failed during stock sale for user: {UserId}, ticker: {Ticker}, quantity: {Quantity}",
-                    userId.Value, ticker, quantity);
-                TempData["ErrorMessage"] = "Stock sale service is currently unavailable. Please try again later.";
-                return RedirectToAction("Index", "Portfolio");
-            }
-            catch (ArgumentException ex)
-            {
-                _logger.LogWarning(ex, "Invalid stock sale attempt for user: {UserId}, ticker: {Ticker}, quantity: {Quantity}",
-                    userId.Value, ticker, quantity);
-                TempData["ErrorMessage"] = "Invalid stock ticker or quantity. Please check your input.";
-                return RedirectToAction("Index", "Portfolio");
+                return RedirectToAction("Index");
             }
             catch (InvalidOperationException ex)
             {
-                _logger.LogWarning(ex, "Stock sale failed for user: {UserId}, ticker: {Ticker}, quantity: {Quantity}",
-                    userId.Value, ticker, quantity);
-                TempData["ErrorMessage"] = "Unable to complete stock sale. You may not own enough shares of this stock.";
-                return RedirectToAction("Index", "Portfolio");
+                _logger.LogWarning(ex, "SellStock failed for user {UserId}, ticker {Ticker}, qty {Quantity}", userId, ticker, quantity);
+                ModelState.AddModelError("", ex.Message);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Unexpected error during stock sale for user: {UserId}, ticker: {Ticker}, quantity: {Quantity}",
-                    userId.Value, ticker, quantity);
-                TempData["ErrorMessage"] = "An unexpected error occurred during stock sale. Please try again later.";
-                return RedirectToAction("Index", "Portfolio");
+                _logger.LogError(ex, "Unexpected error during SellStock for user {UserId}, ticker {Ticker}, qty {Quantity}", userId, ticker, quantity);
+                ModelState.AddModelError("", "An unexpected error occurred during the stock sale.");
             }
+
+            var portfolio = await _portfolioService.GetPortfolioAsync(userId.Value);
+            var holding = portfolio.Holdings.FirstOrDefault(h => h.Ticker == ticker);
+
+            var model = new StockDetailViewModel
+            {
+                Ticker = ticker,
+                QuantityOwned = holding?.Quantity ?? 0
+            };
+
+            return View("Sell", model);
         }
+
     }
 }

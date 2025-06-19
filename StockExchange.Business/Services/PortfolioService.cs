@@ -39,11 +39,7 @@ namespace StockExchange.Business.Domain
                 foreach (var userStock in userStocks)
                 {
                     var stock = await _stockRepository.GetStockByIdAsync(userStock.StockId);
-                    if (stock == null)
-                    {
-                        throw new InvalidOperationException($"Stock with ID {userStock.StockId} not found for user {userId}.");
-                    }
-
+                   
                     holdings.Add(new StockHolding
                     {
                         StockId = userStock.StockId,
@@ -62,7 +58,7 @@ namespace StockExchange.Business.Domain
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error retrieving portfolio for user ID {UserId}", userId);
-                throw new InvalidOperationException("Unable to retrieve portfolio at this time. Please try again later.", ex);
+                throw;
             }
         }
 
@@ -116,7 +112,7 @@ namespace StockExchange.Business.Domain
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error while buying stock {Ticker} for user ID {UserId}", ticker, userId);
-                throw new InvalidOperationException("Failed to buy stock. Please try again later.", ex);
+                throw;
             }
         }
 
@@ -125,10 +121,6 @@ namespace StockExchange.Business.Domain
             try
             {
                 var stock = await _stockRepository.GetStockByTickerAsync(ticker);
-                if (stock == null)
-                {
-                    throw new InvalidOperationException("Invalid stock ticker.");
-                }
 
                 var userStock = await _userStockRepository.GetStockByUserIdAndStockIdAndStatusAsync(userId, stock.Id, StockStatus.Owned);
                 if (userStock == null || (userStock.StockAmount ?? 0) <= 0)
@@ -171,7 +163,7 @@ namespace StockExchange.Business.Domain
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error while selling stock {Ticker} for user ID {UserId}", ticker, userId);
-                throw new InvalidOperationException("Failed to sell stock. Please try again later.", ex);
+                throw;
             }
         }
 
@@ -203,7 +195,7 @@ namespace StockExchange.Business.Domain
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error retrieving stock info for {Ticker} and user ID {UserId}", ticker, userId);
-                throw new InvalidOperationException("Failed to retrieve stock information.", ex);
+                throw;
             }
         }
 

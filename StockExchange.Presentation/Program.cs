@@ -34,11 +34,32 @@ builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<StockService>();
 builder.Services.AddScoped<PortfolioService>();
 builder.Services.AddScoped<WatchlistService>();
-builder.Services.AddScoped<IStockRepository>(sp => new StockRepository(connectionString));
-builder.Services.AddScoped<IStockPriceRepository>(sp => new StockPriceRepository(connectionString));
-builder.Services.AddScoped<IUserRepository>(sp => new UserRepository(connectionString));
-builder.Services.AddScoped<IUser_StockRepository>(sp => new User_StockRepository(connectionString));
-builder.Services.AddScoped<ITransactionRepository>(sp => new TransactionRepository(connectionString));
+
+builder.Services.AddScoped<IUserRepository>(sp =>
+{
+    var logger = sp.GetRequiredService<ILogger<UserRepository>>();
+    return new UserRepository(connectionString, logger);
+});
+builder.Services.AddScoped<IStockRepository>(sp =>
+{
+    var logger = sp.GetRequiredService<ILogger<StockRepository>>();
+    return new StockRepository(connectionString, logger);
+});
+builder.Services.AddScoped<IStockPriceRepository>(sp =>
+{
+    var logger = sp.GetRequiredService<ILogger<StockPriceRepository>>();
+    return new StockPriceRepository(connectionString, logger);
+});
+builder.Services.AddScoped<IUser_StockRepository>(sp =>
+{
+    var logger = sp.GetRequiredService<ILogger<User_StockRepository>>();
+    return new User_StockRepository(connectionString, logger);
+});
+builder.Services.AddScoped<ITransactionRepository>(sp =>
+{
+    var logger = sp.GetRequiredService<ILogger<TransactionRepository>>();
+    return new TransactionRepository(connectionString, logger);
+});
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddSession(options =>

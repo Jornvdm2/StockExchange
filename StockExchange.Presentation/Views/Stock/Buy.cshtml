@@ -5,6 +5,17 @@
 }
 
 <h2>Buy Shares for @Model.Name (@Model.Ticker)</h2>
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger" role="alert">
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <div>@error.ErrorMessage</div>
+        }
+    </div>
+}
+
+<p>You currently own <strong>@Model.QuantityOwned</strong> shares.</p>
 
 <form asp-controller="Portfolio" asp-action="BuyStock" method="post">
     <input type="hidden" name="ticker" value="@Model.Ticker" />

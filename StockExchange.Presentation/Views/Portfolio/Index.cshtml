@@ -3,6 +3,8 @@
 <h2>My Portfolio</h2>
 
 <h3>Stocks Owned</h3>
+@if(Model.Holdings.Any())
+{
 <table class="table">
     <thead>
         <tr>
@@ -22,4 +24,18 @@
         }
     </tbody>
 </table>
+}
+else if(!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger" role="alert">
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <div>@error.ErrorMessage</div>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-info">You do not own any Stocks.</div>
+}
 

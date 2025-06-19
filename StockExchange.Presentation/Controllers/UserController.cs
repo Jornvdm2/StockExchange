@@ -1,14 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using StockExchange.Business.Services;
-using MySql.Data.MySqlClient;
-using Microsoft.Extensions.Logging;
+using StockExchange.Presentation.Models;
 
 namespace StockExchange.Presentation.Controllers
 {
-    using Microsoft.AspNetCore.Mvc;
-    using StockExchange.Business.Interfaces;
-    using StockExchange.Presentation.Models;
-    using System.Threading.Tasks;
 
     public class UserController : Controller
     {
@@ -50,12 +45,6 @@ namespace StockExchange.Presentation.Controllers
                         ModelState.AddModelError("", "Username is already taken.");
                     }
                 }
-               
-                catch (InvalidOperationException ex) 
-                {
-                    ModelState.AddModelError("", "We're experiencing technical issues. Please try again later."); 
-                    return View(model);
-                }
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "Unexpected error during user registration for username: {Username}", model.Username);
@@ -91,10 +80,6 @@ namespace StockExchange.Presentation.Controllers
                     {
                         ModelState.AddModelError("", "Invalid username or password.");
                     }
-                }
-                catch (InvalidOperationException ex)
-                {
-                    ModelState.AddModelError("", "We're experiencing technical issues. Please try again later.");
                 }
                 catch (Exception ex)
                 {
@@ -134,15 +119,10 @@ namespace StockExchange.Presentation.Controllers
                 }).ToList();
                 return View(viewModel);
             }
-            catch (InvalidOperationException ex)
-            {
-                ModelState.AddModelError("", "We're experiencing technical issues. Please try again later.");
-                return View(new List<UserViewModel>());
-            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Unexpected error while retrieving users list");
-                ViewBag.ErrorMessage = "An unexpected error occurred while loading users.";
+                ModelState.AddModelError("", "An unexpected error occurred while loading users.");
                 return View(new List<UserViewModel>());
             }
         }

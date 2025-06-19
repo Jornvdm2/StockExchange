@@ -10,11 +10,13 @@ namespace StockExchange.Presentation.Controllers
     {
         private readonly ITransactionService _transactionService;
         private readonly PortfolioService _portfolioService;
+        private readonly ILogger<TransactionController> _logger;
 
-        public TransactionController(ITransactionService transactionService, PortfolioService portfolioService)
+        public TransactionController(ITransactionService transactionService, PortfolioService portfolioService, ILogger<TransactionController> logger)
         {
             _transactionService = transactionService;
             _portfolioService = portfolioService;
+            _logger = logger;
         }
 
         public async Task<IActionResult> History(string ticker)
@@ -25,16 +27,24 @@ namespace StockExchange.Presentation.Controllers
                 return RedirectToAction("Login", "User");
             }
 
-            var stock = await _portfolioService.GetStockWithOwnerAsync(userId, ticker);
-            if (stock == null)
+            try
             {
-                return NotFound();
+                var stock = await _portfolioService.GetStockWithOwnerAsync(userId, ticker);
+                if (stock == null)
+                {
+                    return NotFound();
+                }
+
+                var transactions = await _transactionService.GetTransactionsForUserStockAsync(userId.Value, stock.Id);
+                ViewBag.Ticker = ticker;
+                return View(transactions);
             }
-
-            var transactions = await _transactionService.GetTransactionsForUserStockAsync(userId.Value, stock.Id);
-
-            ViewBag.Ticker = ticker;
-            return View(transactions);
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while retrieving transaction history for user {UserId} and ticker {Ticker}", userId, ticker);
+                ModelState.AddModelError("", "We're experiencing technical issues while retrieving your transactions. Please try again later.");
+                return View();
+            }
         }
     }
 }

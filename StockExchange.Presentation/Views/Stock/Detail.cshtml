@@ -6,11 +6,26 @@
 
 <div class="card">
     <div class="card-header">
+        @if (Model.Ticker != null)
+        {
         <h2>@Model.Name (@Model.Ticker)</h2>
         <h4>Latest Price: $<span id="latestPrice">@Model.CurrentPrice</span></h4>
         <small id="priceTimestamp">As of: @Model.Timestamp.ToString("g")</small>
+        <div id="errorMessage" class="alert alert-danger" style="display:none;"></div>
+        }
     </div>
     <div class="card-body">
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <ul>
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <li>@error.ErrorMessage</li>
+                    }
+                </ul>
+            </div>
+        }
         @if (Model.Ticker != null)
         {
             <div class="card mt-4">
@@ -51,20 +66,27 @@
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
+        let chart = null;
         async function updateLatestPrice() {
             try {
                 const response = await fetch('@Url.Action("GetLatestPrice", "Stock")?stockId=@Model.StockId');
                 if (!response.ok) throw new Error("Failed to fetch latest price");
+
                 const data = await response.json();
 
                 document.getElementById("latestPrice").innerText = data.currentPrice.toFixed(2);
                 document.getElementById("priceTimestamp").innerText = "As of: " + new Date(data.timestamp).toLocaleString();
+
+                document.getElementById("errorMessage").style.display = "none";
+                document.getElementById("errorMessage").innerText = "";
             } catch (err) {
                 console.error("Error updating price:", err);
+
+                const errorDiv = document.getElementById("errorMessage");
+                errorDiv.style.display = "block";
+                errorDiv.innerText = "Error updating latest price: " + err.message;
             }
         }
-
-        let chart;
 
         async function loadChartData(range) {
             try {
@@ -72,8 +94,17 @@
                 if (!response.ok) throw new Error("Failed to fetch chart data");
 
                 const data = await response.json();
+
+                if (!data || data.length === 0) {
+                    throw new Error("No historical price data found for this range.");
+                }
+
                 const labels = data.map(d => new Date(d.time).toLocaleString());
                 const prices = data.map(d => d.close);
+
+                if (prices.every(p => p === null || p === undefined)) {
+                    throw new Error("Historical price data is invalid or missing.");
+                }
 
                 const ctx = document.getElementById('stockChart').getContext('2d');
                 if (chart) chart.destroy();
@@ -96,61 +127,34 @@
                     },
                     options: {
                         responsive: true,
-                        elements: {
-                            point: {
-                                radius: 0,
-                                hoverRadius: 0,
-                                borderWidth: 0,
-                                hoverBorderWidth: 0,
-                                backgroundColor: 'rgba(0,0,0,0)',
-                                borderColor: 'rgba(0,0,0,0)'
-                            }
-                        },
-                        plugins: {
-                            legend: {
-                                display: true
-                            },
-                            tooltip: {
-                                enabled: true,
-                                intersect: false,
-                                mode: 'index',
-                                filter: function (tooltipItem) {
-                                    return true; 
-                                }
-                            }
-                        },
-                        interaction: {
-                            intersect: false,
-                            mode: 'index'
-                        },
-                        hover: {
-                            intersect: false,
-                            mode: 'index'
-                        },
+                        elements: { point: { radius: 0 } },
+                        plugins: { legend: { display: true } },
+                        interaction: { intersect: false, mode: 'index' },
+                        hover: { intersect: false, mode: 'index' },
                         scales: {
-                            x: {
-                                title: {
-                                    display: true,
-                                    text: 'Time'
-                                }
-                            },
-                            y: {
-                                title: {
-                                    display: true,
-                                    text: 'Price ($)'
-                                }
-                            }
-                        },
-                        tooltips: {
-                            intersect: false,
-                            mode: 'index'
+                            x: { title: { display: true, text: 'Time' } },
+                            y: { title: { display: true, text: 'Price ($)' } }
                         }
                     }
                 });
+
+                document.getElementById("errorMessage").style.display = "none";
+                document.getElementById("errorMessage").innerText = "";
             } catch (err) {
                 console.error("Chart load error:", err);
+
+                const errorDiv = document.getElementById("errorMessage");
+                errorDiv.style.display = "block";
+                errorDiv.innerText = "Error loading chart data: " + err.message;
+
+                if (chart) {
+                    chart.destroy();
+                    chart = null;
+                }
             }
         }
+
+
 
         updateLatestPrice();
         setInterval(updateLatestPrice, 10000); 

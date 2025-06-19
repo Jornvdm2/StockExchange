@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace StockExchange.Data
 {
-    public class DatabaseConfig
+    public abstract class DatabaseConfig
     {
         public readonly string _connectionString;
 

@@ -31,8 +31,9 @@ namespace StockExchange.Business.ExternalApi
             var result = JsonConvert.DeserializeObject<JObject>(response);
 
             var bestMatch = result["bestMatches"]?.FirstOrDefault();
-            return bestMatch?["2. name"]?.ToString() ?? symbol;
+            return bestMatch?["2. name"]?.ToString();
         }
+
 
         public async Task<ApiResponse> GetWeeklyStockDataAsync(string symbol)
         {

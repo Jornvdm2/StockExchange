@@ -1,49 +1,48 @@
-﻿
-using System;
-using StockExchange.Business.Domain;
+﻿using StockExchange.Business.Domain;
 using System.Text;
-using System.Threading.Tasks;
 using MySql.Data.MySqlClient;
-using Microsoft.EntityFrameworkCore;
 using System.Data;
-using StockExchange.Business.ExternalApi;
 using StockExchange.Business.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace StockExchange.Data.Repositories
 {
     public class TransactionRepository : DatabaseConfig, ITransactionRepository
     {
-        public TransactionRepository(string connectionString) : base(connectionString) { }
+        private readonly ILogger<TransactionRepository> _logger;
+
+        public TransactionRepository(string connectionString, ILogger<TransactionRepository> logger)
+            : base(connectionString)
+        {
+            _logger = logger;
+        }
 
         public async Task AddTransactionAsync(Transaction transaction)
         {
-            var entity = new Transaction
+            try
             {
-                UserId = transaction.UserId,
-                StockId = transaction.StockId,
-                TransactionType = transaction.TransactionType,
-                Quantity = transaction.Quantity,
-                Price = transaction.Price,
-                TransactionDate = transaction.TransactionDate
-            };
-
-            using (var conn = new MySqlConnection(_connectionString))
-            {
-                string query = @"INSERT INTO transaction 
-                                (user_id, stock_id, transactionType, quantity, price, transactionDate) 
-                                VALUES 
-                                (@UserId, @StockId, @TransactionType, @Quantity, @Price, @TransactionDate)";
+                using var conn = new MySqlConnection(_connectionString);
+                string query = @"
+                    INSERT INTO transaction 
+                    (user_id, stock_id, transactionType, quantity, price, transactionDate) 
+                    VALUES 
+                    (@UserId, @StockId, @TransactionType, @Quantity, @Price, @TransactionDate)";
 
                 using var cmd = new MySqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@UserId", entity.UserId);
-                cmd.Parameters.AddWithValue("@StockId", entity.StockId);
-                cmd.Parameters.AddWithValue("@TransactionType", entity.TransactionType);
-                cmd.Parameters.AddWithValue("@Quantity", entity.Quantity);
-                cmd.Parameters.AddWithValue("@Price", entity.Price);
-                cmd.Parameters.AddWithValue("@TransactionDate", entity.TransactionDate);
+                cmd.Parameters.AddWithValue("@UserId", transaction.UserId);
+                cmd.Parameters.AddWithValue("@StockId", transaction.StockId);
+                cmd.Parameters.AddWithValue("@TransactionType", transaction.TransactionType);
+                cmd.Parameters.AddWithValue("@Quantity", transaction.Quantity);
+                cmd.Parameters.AddWithValue("@Price", transaction.Price);
+                cmd.Parameters.AddWithValue("@TransactionDate", transaction.TransactionDate);
 
                 await conn.OpenAsync();
                 await cmd.ExecuteNonQueryAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to add transaction for user {UserId} and stock {StockId}", transaction.UserId, transaction.StockId);
+                throw;
             }
         }
 
@@ -51,11 +50,13 @@ namespace StockExchange.Data.Repositories
         {
             var transactions = new List<Transaction>();
 
-            using (var conn = new MySqlConnection(_connectionString))
+            try
             {
-                string query = @"SELECT * FROM transaction 
-                         WHERE user_id = @UserId AND stock_id = @StockId 
-                         ORDER BY transactionDate DESC";
+                using var conn = new MySqlConnection(_connectionString);
+                string query = @"
+                    SELECT * FROM transaction 
+                    WHERE user_id = @UserId AND stock_id = @StockId 
+                    ORDER BY transactionDate DESC";
 
                 using var cmd = new MySqlCommand(query, conn);
                 cmd.Parameters.AddWithValue("@UserId", userId);
@@ -66,7 +67,7 @@ namespace StockExchange.Data.Repositories
                 using var reader = await cmd.ExecuteReaderAsync();
                 while (await reader.ReadAsync())
                 {
-                    var transaction = new Transaction       
+                    var transaction = new Transaction
                     {
                         Id = reader.GetInt32("id"),
                         UserId = reader.GetInt32("user_id"),
@@ -80,9 +81,13 @@ namespace StockExchange.Data.Repositories
                     transactions.Add(transaction);
                 }
             }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to retrieve transactions for user {UserId} and stock {StockId}", userId, stockId);
+                throw;
+            }
 
             return transactions;
         }
-
     }
 }

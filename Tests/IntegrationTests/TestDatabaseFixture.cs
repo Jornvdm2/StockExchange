@@ -19,49 +19,46 @@ namespace StockExchange.Tests.IntegrationTests
         public TestDatabaseFixture()
         {
             _configuration = new ConfigurationBuilder()
-                .AddJsonFile("appsettings.json")
-                .AddEnvironmentVariables()
+                .AddJsonFile("appsettings.test.json")
                 .Build();
 
             _connectionString = _configuration.GetConnectionString("TestConnection");
         }
 
-        public string ConnectionString => _connectionString;
-
         public IStockRepository GetStockRepository()
         {
-            return new StockRepository(_connectionString);
+            return new StockRepository(_connectionString, NullLogger<StockRepository>.Instance);
         }
 
         public IUser_StockRepository GetUserStockRepository()
         {
-            return new User_StockRepository(_connectionString);
+            return new User_StockRepository(_connectionString, NullLogger<User_StockRepository>.Instance);
         }
 
         public ITransactionService GetTransactionService()
         {
-            return new TransactionService(new TransactionRepository(_connectionString), NullLogger<TransactionService>.Instance);
+            return new TransactionService(new TransactionRepository(_connectionString, NullLogger<TransactionRepository>.Instance));
         }
 
         public IStockPriceService GetStockPriceService()
         {
             return new StockPriceService(
-                new StockPriceRepository(_connectionString),
+                new StockPriceRepository(_connectionString, NullLogger<StockPriceRepository>.Instance),
                 new LocalAlphaVantageClient(),
                 NullLogger<StockPriceService>.Instance
             );
         }
         public IStockPriceRepository GetStockPriceRepository()
         {
-            return new StockPriceRepository(_connectionString);
+            return new StockPriceRepository(_connectionString, NullLogger<StockPriceRepository>.Instance);
         }
         public IUserRepository GetUserRepository() 
         {
-            return new UserRepository(_connectionString);
+            return new UserRepository(_connectionString, NullLogger<UserRepository>.Instance);
         }
         public ITransactionRepository GetTransactionRepository()
         {
-            return new TransactionRepository(_connectionString);
+            return new TransactionRepository(_connectionString, NullLogger<TransactionRepository>.Instance);
         }
     }
 }

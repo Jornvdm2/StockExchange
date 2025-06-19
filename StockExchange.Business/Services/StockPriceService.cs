@@ -23,34 +23,8 @@ namespace StockExchange.Business.Services
 
         public async Task<StockPrice> GetLatestPriceAsync(int stockId)
         {
-            try
-            {
-                var currentTime = DateTime.Now;
-                var entity = await _stockPriceRepository.GetLatestPriceForStockAsync(stockId, currentTime);
-
-                if (entity == null)
-                {
-                    return null;
-                }
-
-                return new StockPrice
-                {
-                    Id = entity.Id,
-                    StockId = entity.StockId,
-                    Timestamp = entity.Timestamp,
-                    Open = entity.Open,
-                    High = entity.High,
-                    Low = entity.Low,
-                    Close = entity.Close,
-                    Volume = entity.Volume,
-                    Interval = entity.Interval
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error retrieving latest price for stock ID {StockId}", stockId);
-                throw new InvalidOperationException("Unable to retrieve stock price at this time.", ex);
-            }
+            var currentTime = DateTime.Now;
+            return await _stockPriceRepository.GetLatestPriceForStockAsync(stockId, currentTime);
         }
 
         public async Task DeleteStockPricesAsync(int stockId)
@@ -60,15 +34,7 @@ namespace StockExchange.Business.Services
 
         public async Task<List<StockPrice>> GetHistoricalPricesAsync(int stockId, string range)
         {
-            try
-            {
-                return await _stockPriceRepository.GetStockPriceDataForRangeAsync(stockId, range);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error retrieving historical prices for stock ID {StockId} with range {Range}", stockId, range);
-                throw new InvalidOperationException("Unable to retrieve historical stock prices.", ex);
-            }
+            return await _stockPriceRepository.GetStockPriceDataForRangeAsync(stockId, range);
         }
 
         public async Task SaveTimeSeriesAsync(string symbol, int stockId, string interval)
@@ -91,6 +57,9 @@ namespace StockExchange.Business.Services
                         var intraday = await _alphaVantageClient.GetIntradayStockDataAsync(symbol);
                         timeSeries = intraday?.TimeSeries5Min;
                         break;
+                    default:
+                        _logger.LogWarning("Unknown interval '{Interval}' for symbol {Symbol}", interval, symbol);
+                        return;
                 }
 
                 if (timeSeries == null || !timeSeries.Any())
@@ -101,32 +70,40 @@ namespace StockExchange.Business.Services
 
                 foreach (var entry in timeSeries)
                 {
-                    if (!DateTime.TryParse(entry.Key, out var date))
+                    try
                     {
-                        _logger.LogWarning("Failed to parse timestamp '{Key}' for symbol {Symbol}", entry.Key, symbol);
-                        continue;
+                        if (!DateTime.TryParse(entry.Key, out var date))
+                        {
+                            _logger.LogWarning("Failed to parse timestamp '{Key}' for symbol {Symbol}", entry.Key, symbol);
+                            continue;
+                        }
+
+                        var priceEntity = new StockPrice
+                        {
+                            StockId = stockId,
+                            Timestamp = date,
+                            Open = entry.Value.Open,
+                            High = entry.Value.High,
+                            Low = entry.Value.Low,
+                            Close = entry.Value.Close,
+                            Volume = entry.Value.Volume,
+                            Interval = interval
+                        };
+
+                        await _stockPriceRepository.AddStockPriceAsync(priceEntity);
                     }
-
-                    var priceEntity = new StockPrice
+                    catch (Exception ex)
                     {
-                        StockId = stockId,
-                        Timestamp = date,
-                        Open = entry.Value.Open,
-                        High = entry.Value.High,
-                        Low = entry.Value.Low,
-                        Close = entry.Value.Close,
-                        Volume = entry.Value.Volume,
-                        Interval = interval
-                    };
-
-                    await _stockPriceRepository.AddStockPriceAsync(priceEntity);
+                        _logger.LogError(ex, "Failed to save stock price data for symbol {Symbol} at timestamp {Timestamp}", symbol, entry.Key);
+                    }
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error saving time series data for symbol {Symbol} and interval {Interval}", symbol, interval);
-                throw new InvalidOperationException("Failed to fetch and save stock price data.", ex);
+                _logger.LogError(ex, "Error saving time series data for symbol {Symbol} with interval {Interval}", symbol, interval);
+                throw;
             }
         }
+
     }
 }

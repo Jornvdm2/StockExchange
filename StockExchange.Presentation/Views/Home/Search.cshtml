@@ -5,8 +5,16 @@
 }
 
 <h2>Search Results</h2>
-
-@if (!Model.SearchResults.Any())
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger" role="alert">
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <div>@error.ErrorMessage</div>
+        }
+    </div>
+}
+else if (!Model.SearchResults.Any())
 {
     <div class="alert alert-info">No stocks found.</div>
 }

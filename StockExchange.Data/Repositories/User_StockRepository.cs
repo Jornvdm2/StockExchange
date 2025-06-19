@@ -1,62 +1,29 @@
-﻿
-using StockExchange.Business.Interfaces;
+﻿using StockExchange.Business.Interfaces;
 using MySql.Data.MySqlClient;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using StockExchange.Business.Domain;
 using System.Data;
+using Microsoft.Extensions.Logging;
 
 namespace StockExchange.Data.Repositories
 {
     public class User_StockRepository : DatabaseConfig, IUser_StockRepository
     {
-        public User_StockRepository(string connectionString) : base(connectionString) { }
+        private readonly ILogger<User_StockRepository> _logger;
+
+        public User_StockRepository(string connectionString, ILogger<User_StockRepository> logger)
+            : base(connectionString)
+        {
+            _logger = logger;
+        }
 
         public async Task AddStockAsync(UserStock userStock)
         {
-            using var conn = new MySqlConnection(_connectionString);
-            string query = @"
-        INSERT INTO user_stock (user_id, stock_id, stockStatus, stockAmount)
-        VALUES (@UserId, @StockId, @StockStatus, @StockAmount);";
-
-            var cmd = new MySqlCommand(query, conn);
-            cmd.Parameters.AddWithValue("@UserId", userStock.UserId);
-            cmd.Parameters.AddWithValue("@StockId", userStock.StockId);
-            cmd.Parameters.AddWithValue("@StockStatus", (int)userStock.StockStatus);
-            cmd.Parameters.AddWithValue("@StockAmount", userStock.StockAmount);
-
-            await conn.OpenAsync();
-            await cmd.ExecuteNonQueryAsync();
-        }
-
-        public async Task IncreaseStockAmountAsync(UserStock userStock)
-        {
-            using var conn = new MySqlConnection(_connectionString);
-            string query = @"
-        UPDATE user_stock
-        SET stockAmount = stockAmount + @StockAmount,
-            stockStatus = @StockStatus
-        WHERE user_id = @UserId AND stock_id = @StockId;";
-
-            var cmd = new MySqlCommand(query, conn);
-            cmd.Parameters.AddWithValue("@UserId", userStock.UserId);
-            cmd.Parameters.AddWithValue("@StockId", userStock.StockId);
-            cmd.Parameters.AddWithValue("@StockStatus", (int)userStock.StockStatus);
-            cmd.Parameters.AddWithValue("@StockAmount", userStock.StockAmount);
-
-            await conn.OpenAsync();
-            await cmd.ExecuteNonQueryAsync();
-        }
-
-        public async Task DecreaseStockAmountAsync(UserStock userStock)
-        {
-            using (var conn = new MySqlConnection(_connectionString))
+            try
             {
+                using var conn = new MySqlConnection(_connectionString);
                 string query = @"
-            UPDATE user_stock
-            SET stockAmount = stockAmount - @StockAmount,
-                stockStatus = @StockStatus
-            WHERE user_id = @UserId AND stock_id = @StockId AND stockStatus = @StockStatus;";
+                    INSERT INTO user_stock (user_id, stock_id, stockStatus, stockAmount)
+                    VALUES (@UserId, @StockId, @StockStatus, @StockAmount);";
 
                 var cmd = new MySqlCommand(query, conn);
                 cmd.Parameters.AddWithValue("@UserId", userStock.UserId);
@@ -67,12 +34,72 @@ namespace StockExchange.Data.Repositories
                 await conn.OpenAsync();
                 await cmd.ExecuteNonQueryAsync();
             }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to add stock for user {UserId} and stock {StockId}", userStock.UserId, userStock.StockId);
+                throw;
+            }
+        }
+
+        public async Task IncreaseStockAmountAsync(UserStock userStock)
+        {
+            try
+            {
+                using var conn = new MySqlConnection(_connectionString);
+                string query = @"
+                    UPDATE user_stock
+                    SET stockAmount = stockAmount + @StockAmount,
+                        stockStatus = @StockStatus
+                    WHERE user_id = @UserId AND stock_id = @StockId;";
+
+                var cmd = new MySqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@UserId", userStock.UserId);
+                cmd.Parameters.AddWithValue("@StockId", userStock.StockId);
+                cmd.Parameters.AddWithValue("@StockStatus", (int)userStock.StockStatus);
+                cmd.Parameters.AddWithValue("@StockAmount", userStock.StockAmount);
+
+                await conn.OpenAsync();
+                await cmd.ExecuteNonQueryAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to increase stock amount for user {UserId} and stock {StockId}", userStock.UserId, userStock.StockId);
+                throw;
+            }
+        }
+
+        public async Task DecreaseStockAmountAsync(UserStock userStock)
+        {
+            try
+            {
+                using var conn = new MySqlConnection(_connectionString);
+                string query = @"
+                    UPDATE user_stock
+                    SET stockAmount = stockAmount - @StockAmount,
+                        stockStatus = @StockStatus
+                    WHERE user_id = @UserId AND stock_id = @StockId AND stockStatus = @StockStatus;";
+
+                var cmd = new MySqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@UserId", userStock.UserId);
+                cmd.Parameters.AddWithValue("@StockId", userStock.StockId);
+                cmd.Parameters.AddWithValue("@StockStatus", (int)userStock.StockStatus);
+                cmd.Parameters.AddWithValue("@StockAmount", userStock.StockAmount);
+
+                await conn.OpenAsync();
+                await cmd.ExecuteNonQueryAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to decrease stock amount for user {UserId} and stock {StockId}", userStock.UserId, userStock.StockId);
+                throw;
+            }
         }
 
         public async Task<List<UserStock>> GetByUserIdAndStatusAsync(int userId, StockStatus status)
         {
-            using (var conn = new MySqlConnection(_connectionString))
+            try
             {
+                using var conn = new MySqlConnection(_connectionString);
                 string query = @"
                     SELECT user_id, stock_id, stockStatus, stockAmount
                     FROM user_stock
@@ -102,12 +129,18 @@ namespace StockExchange.Data.Repositories
 
                 return userStocks;
             }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to get stocks for user {UserId} with status {Status}", userId, status);
+                throw;
+            }
         }
 
         public async Task DeleteStockAsync(int userId, int stockId)
         {
-            using (var conn = new MySqlConnection(_connectionString))
+            try
             {
+                using var conn = new MySqlConnection(_connectionString);
                 string query = "DELETE FROM user_stock WHERE user_id = @UserId AND stock_id = @StockId;";
                 var cmd = new MySqlCommand(query, conn);
                 cmd.Parameters.AddWithValue("@UserId", userId);
@@ -116,16 +149,22 @@ namespace StockExchange.Data.Repositories
                 await conn.OpenAsync();
                 await cmd.ExecuteNonQueryAsync();
             }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to delete stock {StockId} for user {UserId}", stockId, userId);
+                throw;
+            }
         }
 
         public async Task<UserStock?> GetStockByUserIdAndStockIdAndStatusAsync(int userId, int stockId, StockStatus status)
         {
-            using (var conn = new MySqlConnection(_connectionString))
+            try
             {
+                using var conn = new MySqlConnection(_connectionString);
                 string query = @"
-            SELECT user_id, stock_id, stockStatus, stockAmount
-            FROM user_stock
-            WHERE user_id = @UserId AND stock_id = @StockId AND stockStatus = @StockStatus;";
+                    SELECT user_id, stock_id, stockStatus, stockAmount
+                    FROM user_stock
+                    WHERE user_id = @UserId AND stock_id = @StockId AND stockStatus = @StockStatus;";
 
                 var cmd = new MySqlCommand(query, conn);
                 cmd.Parameters.AddWithValue("@UserId", userId);
@@ -147,6 +186,11 @@ namespace StockExchange.Data.Repositories
                 }
 
                 return null;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to get stock {StockId} for user {UserId} with status {Status}", stockId, userId, status);
+                throw;
             }
         }
     }

@@ -15,8 +15,7 @@ namespace StockExchange.Tests.IntegrationTests.BusinessTests
         public AlphaVantageClientTests()
         {
             var configuration = new ConfigurationBuilder()
-                .SetBasePath(AppContext.BaseDirectory)
-                .AddJsonFile("appsettings.json")
+                .AddJsonFile("appsettings.test.json")
                 .Build();
 
             _apiKey = configuration["AlphaVantage:ApiKey"];

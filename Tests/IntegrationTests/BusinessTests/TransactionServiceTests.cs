@@ -18,8 +18,7 @@ namespace StockExchange.Tests.IntegrationTests.BusinessTests
             _fixture = fixture;
 
             _transactionService = new TransactionService(
-                _fixture.GetTransactionRepository(),
-                NullLogger<TransactionService>.Instance
+                _fixture.GetTransactionRepository()
             );
         }
 

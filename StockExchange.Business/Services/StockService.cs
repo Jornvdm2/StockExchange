@@ -44,70 +44,37 @@ namespace StockExchange.Business.Services
                     };
 
                     await _stockRepository.AddStockAsync(stock);
+                    await _stockPriceService.SaveTimeSeriesAsync(symbol, stock.Id, "daily");
+                    await _stockPriceService.SaveTimeSeriesAsync(symbol, stock.Id, "weekly");
+                    await _stockPriceService.SaveTimeSeriesAsync(symbol, stock.Id, "5min");
                 }
-
-                await _stockPriceService.SaveTimeSeriesAsync(symbol, stock.Id, "daily");
-                await _stockPriceService.SaveTimeSeriesAsync(symbol, stock.Id, "weekly");
-                await _stockPriceService.SaveTimeSeriesAsync(symbol, stock.Id, "5min");
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error saving stock data for symbol {Symbol}", symbol);
-                throw new InvalidOperationException("Failed to fetch and save stock data.", ex);
+                throw;
             }
         }
 
         public async Task<List<Stock>> SearchStocksAsync(string query)
         {
-            try
-            {
-                return await _stockRepository.SearchStocksAsync(query);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error searching stocks with query: {Query}", query);
-                throw new InvalidOperationException("Failed to search for stocks.", ex);
-            }
+            return await _stockRepository.SearchStocksAsync(query);
         }
 
         public async Task<Stock> GetStockByTickerAsync(string ticker)
         {
-            try
-            {
-                return await _stockRepository.GetStockByTickerAsync(ticker);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error retrieving stock with ticker: {Ticker}", ticker);
-                throw new InvalidOperationException("Failed to retrieve stock information.", ex);
-            }
+            return await _stockRepository.GetStockByTickerAsync(ticker);
         }
 
         public async Task<List<Stock>> GetAllStocksAsync()
         {
-            try
-            {
-                return await _stockRepository.GetAllStocksAsync();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error retrieving all stocks");
-                throw new InvalidOperationException("Failed to load stock list.", ex);
-            }
+            return await _stockRepository.GetAllStocksAsync();
         }
 
         public async Task DeleteStockAsync(int stockId)
         {
-            try
-            {
-                await _stockPriceService.DeleteStockPricesAsync(stockId);
-                await _stockRepository.DeleteStockAsync(stockId);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error deleting stock with ID {StockId}", stockId);
-                throw new InvalidOperationException("Failed to delete stock.", ex);
-            }
+            await _stockPriceService.DeleteStockPricesAsync(stockId);
+            await _stockRepository.DeleteStockAsync(stockId);
         }
     }
 }

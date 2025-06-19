@@ -17,8 +17,7 @@ namespace StockExchange.Tests.IntegrationTests.BusinessTests
             _fixture = fixture;
 
             _userService = new UserService(
-                _fixture.GetUserRepository(),
-                NullLogger<UserService>.Instance
+                _fixture.GetUserRepository()
             );
         }
 

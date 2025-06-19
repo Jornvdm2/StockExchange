@@ -50,7 +50,7 @@ namespace StockExchange.Business.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error retrieving watchlist for user ID {UserId}", userId);
-                throw new InvalidOperationException("Unable to retrieve watchlist at this time.", ex);
+                throw;
             }
         }
 
@@ -76,26 +76,18 @@ namespace StockExchange.Business.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error adding stock ID {StockId} to watchlist for user ID {UserId}", stockId, userId);
-                throw new InvalidOperationException("Unable to add stock to watchlist at this time.", ex);
+                throw;
             }
         }
 
         public async Task RemoveFromWatchlistAsync(int userId, int stockId)
         {
-            try
-            {
-                var existing = await _userStockRepository
-                    .GetStockByUserIdAndStockIdAndStatusAsync(userId, stockId, StockStatus.Watched);
+            var existing = await _userStockRepository
+                .GetStockByUserIdAndStockIdAndStatusAsync(userId, stockId, StockStatus.Watched);
 
-                if (existing != null)
-                {
-                    await _userStockRepository.DeleteStockAsync(userId, stockId);
-                }
-            }
-            catch (Exception ex)
+            if (existing != null)
             {
-                _logger.LogError(ex, "Error removing stock ID {StockId} from watchlist for user ID {UserId}", stockId, userId);
-                throw new InvalidOperationException("Unable to remove stock from watchlist at this time.", ex);
+                await _userStockRepository.DeleteStockAsync(userId, stockId);
             }
         }
     }
